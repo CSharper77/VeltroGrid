@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="VeltroGrid.App/VeltroGrid.App.csproj" Id="b9381314-eaf7-4963-91cb-db72db92dea0" />
+  <Project Path="VeltroGrid.Core/VeltroGrid.Core.csproj" Id="d27911b8-12dc-47d1-8e7c-da6eec37f65b" />
+  <Project Path="VeltroGrid.EntityFramework/VeltroGrid.EntityFramework.csproj" Id="79a9acb1-3844-4f9d-9054-e84335c05ce6" />
+  <Project Path="VeltroGrid/VeltroGrid.csproj" />
+</Solution>

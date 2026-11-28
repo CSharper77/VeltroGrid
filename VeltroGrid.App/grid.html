@@ -1,0 +1,1888 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VeltroGrid - Modern Blazor DataGrid Prototype & Reference</title>
+    <!-- Bootstrap 5.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --veltro-primary: #0d6efd;
+            --veltro-primary-rgb: 13, 110, 253;
+            --veltro-header-bg: #f8fafc;
+            --veltro-header-color: #334155;
+            --veltro-border-color: #e2e8f0;
+            --veltro-hover-bg: #f1f5f9;
+            --veltro-selected-bg: #e0f2fe;
+            --veltro-sticky-shadow-right: 4px 0 8px -2px rgba(0, 0, 0, 0.08);
+            --veltro-sticky-shadow-left: -4px 0 8px -2px rgba(0, 0, 0, 0.08);
+            --veltro-font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            --veltro-font-mono: 'JetBrains Mono', monospace;
+            
+            /* Density Row Heights */
+            --veltro-row-height-dense: 34px;
+            --veltro-row-height-normal: 46px;
+            --veltro-row-height-relaxed: 58px;
+            
+            /* Current active row height */
+            --veltro-current-row-height: var(--veltro-row-height-normal);
+            --veltro-cell-padding-y: 0.5rem;
+            --veltro-cell-padding-x: 0.75rem;
+            --veltro-font-size: 0.875rem;
+        }
+
+        [data-bs-theme="dark"] {
+            --veltro-header-bg: #1e293b;
+            --veltro-header-color: #cbd5e1;
+            --veltro-border-color: #334155;
+            --veltro-hover-bg: #1e293b;
+            --veltro-selected-bg: #0c4a6e;
+            --veltro-sticky-shadow-right: 4px 0 8px -2px rgba(0, 0, 0, 0.4);
+            --veltro-sticky-shadow-left: -4px 0 8px -2px rgba(0, 0, 0, 0.4);
+        }
+
+        body {
+            font-family: var(--veltro-font-family);
+            background-color: #f1f5f9;
+            color: #1e293b;
+            min-height: 100vh;
+        }
+
+        [data-bs-theme="dark"] body {
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+
+        /* VeltroGrid Container */
+        .veltro-grid-wrapper {
+            background: var(--bs-body-bg);
+            border-radius: 0.75rem;
+            border: 1px solid var(--veltro-border-color);
+            box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Density Classes */
+        .veltro-density-dense {
+            --veltro-current-row-height: var(--veltro-row-height-dense);
+            --veltro-cell-padding-y: 0.25rem;
+            --veltro-cell-padding-x: 0.5rem;
+            --veltro-font-size: 0.8125rem;
+        }
+
+        .veltro-density-normal {
+            --veltro-current-row-height: var(--veltro-row-height-normal);
+            --veltro-cell-padding-y: 0.5rem;
+            --veltro-cell-padding-x: 0.75rem;
+            --veltro-font-size: 0.875rem;
+        }
+
+        .veltro-density-relaxed {
+            --veltro-current-row-height: var(--veltro-row-height-relaxed);
+            --veltro-cell-padding-y: 0.75rem;
+            --veltro-cell-padding-x: 1rem;
+            --veltro-font-size: 0.9375rem;
+        }
+
+        /* Toolbar */
+        .veltro-toolbar {
+            padding: 0.875rem 1.25rem;
+            border-bottom: 1px solid var(--veltro-border-color);
+            background: var(--bs-body-bg);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .veltro-search-box {
+            position: relative;
+            min-width: 260px;
+            max-width: 380px;
+        }
+
+        .veltro-search-box i.search-icon {
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            pointer-events: none;
+        }
+
+        .veltro-search-box .form-control {
+            padding-left: 2.25rem;
+            padding-right: 2rem;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .veltro-search-box .clear-btn {
+            position: absolute;
+            right: 0.5rem;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #94a3b8;
+            display: none;
+            border: none;
+            background: transparent;
+        }
+
+        /* Group By Drop Zone */
+        .veltro-group-zone {
+            padding: 0.5rem 1.25rem;
+            background: rgba(var(--veltro-primary-rgb), 0.03);
+            border-bottom: 1px dashed var(--veltro-border-color);
+            font-size: 0.8125rem;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .veltro-group-badge {
+            background: #e2e8f0;
+            color: #334155;
+            padding: 0.2rem 0.5rem;
+            border-radius: 0.25rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-weight: 500;
+        }
+
+        [data-bs-theme="dark"] .veltro-group-badge {
+            background: #334155;
+            color: #cbd5e1;
+        }
+
+        /* Scroll Container */
+        .veltro-grid-container {
+            position: relative;
+            max-height: 540px;
+            overflow-x: auto;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+
+        /* Table Styling */
+        .veltro-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: var(--veltro-font-size);
+            margin-bottom: 0;
+        }
+
+        /* Table Header Sticky */
+        .veltro-thead {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .veltro-th {
+            background-color: var(--veltro-header-bg);
+            color: var(--veltro-header-color);
+            font-weight: 600;
+            padding: var(--veltro-cell-padding-y) var(--veltro-cell-padding-x);
+            border-bottom: 2px solid var(--veltro-border-color);
+            border-right: 1px solid var(--veltro-border-color);
+            user-select: none;
+            position: relative;
+            white-space: nowrap;
+            transition: background-color 0.15s ease;
+        }
+
+        .veltro-th-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+
+        .veltro-th-title {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            cursor: pointer;
+            flex-grow: 1;
+        }
+
+        .veltro-sort-icon {
+            font-size: 0.8rem;
+            color: #94a3b8;
+            transition: color 0.15s ease, transform 0.15s ease;
+        }
+
+        .veltro-sort-icon.active {
+            color: var(--veltro-primary);
+            font-weight: bold;
+        }
+
+        .veltro-drag-handle {
+            cursor: grab;
+            color: #cbd5e1;
+            padding: 0 2px;
+        }
+        .veltro-drag-handle:active {
+            cursor: grabbing;
+        }
+
+        /* Column Resizer */
+        .veltro-resizer {
+            position: absolute;
+            right: 0;
+            top: 0;
+            height: 100%;
+            width: 5px;
+            cursor: col-resize;
+            user-select: none;
+            touch-action: none;
+            z-index: 5;
+        }
+        .veltro-resizer:hover,
+        .veltro-resizer.resizing {
+            background-color: var(--veltro-primary);
+            width: 5px;
+        }
+
+        /* Drag & Drop Column Ghost/Highlight */
+        .veltro-th.drag-over-left {
+            border-left: 3px solid var(--veltro-primary) !important;
+        }
+        .veltro-th.drag-over-right {
+            border-right: 3px solid var(--veltro-primary) !important;
+        }
+        .veltro-th.dragging {
+            opacity: 0.4;
+            background: #e2e8f0;
+        }
+
+        /* Filter Row under Header */
+        .veltro-filter-row th {
+            background-color: var(--veltro-header-bg);
+            border-bottom: 1px solid var(--veltro-border-color);
+            border-right: 1px solid var(--veltro-border-color);
+            padding: 4px 6px;
+        }
+
+        .veltro-filter-input {
+            width: 100%;
+            font-size: 0.78rem;
+            padding: 0.25rem 0.4rem;
+            border-radius: 0.25rem;
+            border: 1px solid var(--veltro-border-color);
+            background: var(--bs-body-bg);
+            color: inherit;
+        }
+        .veltro-filter-input:focus {
+            border-color: var(--veltro-primary);
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(var(--veltro-primary-rgb), 0.15);
+        }
+
+        /* Table Body Cells */
+        .veltro-td {
+            padding: var(--veltro-cell-padding-y) var(--veltro-cell-padding-x);
+            height: var(--veltro-current-row-height);
+            border-bottom: 1px solid var(--veltro-border-color);
+            border-right: 1px solid var(--veltro-border-color);
+            vertical-align: middle;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            background-color: var(--bs-body-bg);
+        }
+
+        .veltro-tr:hover .veltro-td {
+            background-color: var(--veltro-hover-bg);
+        }
+
+        .veltro-tr.selected .veltro-td {
+            background-color: var(--veltro-selected-bg);
+        }
+
+        /* Frozen / Sticky Columns Support */
+        .veltro-frozen-left {
+            position: sticky;
+            z-index: 2;
+        }
+        .veltro-thead .veltro-frozen-left {
+            z-index: 12; /* higher than regular sticky headers */
+        }
+
+        .veltro-frozen-left-shadow {
+            box-shadow: var(--veltro-sticky-shadow-right);
+        }
+
+        .veltro-frozen-right {
+            position: sticky;
+            right: 0;
+            z-index: 2;
+        }
+        .veltro-thead .veltro-frozen-right {
+            z-index: 12;
+        }
+
+        .veltro-frozen-right-shadow {
+            box-shadow: var(--veltro-sticky-shadow-left);
+        }
+
+        /* Detail/Sub-row */
+        .veltro-detail-row {
+            background-color: rgba(var(--veltro-primary-rgb), 0.02);
+        }
+        .veltro-detail-row .veltro-td {
+            white-space: normal;
+            border-bottom: 2px solid var(--veltro-border-color);
+            padding: 1rem 1.5rem;
+        }
+
+        /* Summary / Aggregate Row in Footer */
+        .veltro-summary-row {
+            font-weight: 600;
+            background-color: var(--veltro-header-bg);
+            border-top: 2px solid var(--veltro-border-color);
+        }
+        .veltro-summary-row td {
+            padding: var(--veltro-cell-padding-y) var(--veltro-cell-padding-x);
+            border-right: 1px solid var(--veltro-border-color);
+            background-color: var(--veltro-header-bg);
+        }
+
+        /* Footer / Pagination */
+        .veltro-footer {
+            padding: 0.75rem 1.25rem;
+            border-top: 1px solid var(--veltro-border-color);
+            background: var(--bs-body-bg);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.875rem;
+        }
+
+        .veltro-pagination {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            margin: 0;
+            list-style: none;
+            padding: 0;
+        }
+
+        .veltro-page-btn {
+            border: 1px solid var(--veltro-border-color);
+            background: var(--bs-body-bg);
+            color: inherit;
+            min-width: 32px;
+            height: 32px;
+            padding: 0 6px;
+            border-radius: 0.375rem;
+            font-size: 0.8125rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .veltro-page-btn:hover:not(:disabled) {
+            background-color: var(--veltro-hover-bg);
+            border-color: #cbd5e1;
+        }
+
+        .veltro-page-btn.active {
+            background-color: var(--veltro-primary);
+            color: #fff;
+            border-color: var(--veltro-primary);
+            font-weight: 600;
+        }
+
+        .veltro-page-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        /* Highlights for search */
+        mark.veltro-highlight {
+            background-color: #fef08a;
+            color: #854d0e;
+            padding: 0 2px;
+            border-radius: 2px;
+        }
+
+        /* Badges */
+        .badge-status {
+            font-weight: 500;
+            padding: 0.25rem 0.5rem;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+        .badge-status-active { background: #dcfce7; color: #15803d; }
+        .badge-status-pending { background: #fef9c3; color: #854d0e; }
+        .badge-status-inactive { background: #fee2e2; color: #b91c1c; }
+
+        /* Code reference panel */
+        .veltro-docs-accordion .accordion-button {
+            font-size: 0.9rem;
+            font-weight: 600;
+            background: #f8fafc;
+        }
+        [data-bs-theme="dark"] .veltro-docs-accordion .accordion-button {
+            background: #1e293b;
+        }
+        .code-pill {
+            font-family: var(--veltro-font-mono);
+            font-size: 0.8rem;
+            background: rgba(var(--veltro-primary-rgb), 0.1);
+            color: var(--veltro-primary);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        /* Dropdown custom styling */
+        .veltro-col-menu {
+            min-width: 200px;
+            font-size: 0.85rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="p-3 p-md-4">
+
+<div class="container-fluid max-w-7xl">
+    
+    <!-- Header Section -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+        <div>
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-primary px-2.5 py-1.5 fs-6"><i class="bi bi-grid-3x3-gap-fill me-1"></i> VeltroGrid</span>
+                <h4 class="mb-0 fw-bold">HTML & CSS Blueprint for Blazor</h4>
+            </div>
+            <p class="text-muted small mb-0 mt-1">
+                Complete HTML/CSS/JS reference template designed for direct porting into reusable Blazor components (<code>&lt;VeltroGrid&gt;</code>, <code>&lt;VeltroColumn&gt;</code>).
+            </p>
+        </div>
+        
+        <div class="d-flex gap-2 align-items-center mt-2 mt-md-0">
+            <!-- Theme Toggle -->
+            <button class="btn btn-outline-secondary btn-sm" id="btnThemeToggle" title="Toggle Light/Dark Theme">
+                <i class="bi bi-moon-stars" id="themeIcon"></i>
+            </button>
+            
+            <!-- Quick Documentation trigger -->
+            <a href="#blazorArchitecture" class="btn btn-sm btn-outline-primary" data-bs-toggle="collapse">
+                <i class="bi bi-code-slash me-1"></i> Blazor Architecture Guide
+            </a>
+        </div>
+    </div>
+
+    <!-- Collapsible Blazor Architecture Reference -->
+    <div class="collapse mb-3" id="blazorArchitecture">
+        <div class="card card-body shadow-sm border-primary border-opacity-25 bg-light-subtle">
+            <h6 class="fw-bold text-primary"><i class="bi bi-puzzle me-1"></i> Blazor Component Mapping Architecture</h6>
+            <div class="row g-3 small">
+                <div class="col-md-4">
+                    <div class="border rounded p-2 bg-body">
+                        <strong>1. Root Container:</strong> <span class="code-pill">&lt;VeltroGrid TItem="..."&gt;</span>
+                        <p class="text-muted mb-0 mt-1">Cascades grid state, manages sort expressions, filter trees, density classes, and column registry.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="border rounded p-2 bg-body">
+                        <strong>2. Columns:</strong> <span class="code-pill">&lt;VeltroColumn Property="..."&gt;</span>
+                        <p class="text-muted mb-0 mt-1">Defines <code>Width</code>, <code>Frozen</code> (Left/Right), <code>Sortable</code>, <code>Filterable</code>, and custom <code>CellTemplate</code>.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="border rounded p-2 bg-body">
+                        <strong>3. Virtualization & Footer:</strong> <span class="code-pill">&lt;VeltroPager&gt;</span>
+                        <p class="text-muted mb-0 mt-1">Handles server-side or in-memory pagination, total count calculations, and aggregation summaries.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN GRID COMPONENT WRAPPER -->
+    <div class="veltro-grid-wrapper veltro-density-normal" id="veltroGridWrapper">
+
+        <!-- 1. TOOLBAR AREA -->
+        <div class="veltro-toolbar">
+            <!-- Left Side: Title & Search -->
+            <div class="d-flex align-items-center gap-3 flex-wrap">
+                <div class="fw-semibold text-secondary small">
+                    <i class="bi bi-table me-1"></i> Employees Directory
+                </div>
+                
+                <!-- Global Search Bar -->
+                <div class="veltro-search-box">
+                    <i class="bi bi-search search-icon"></i>
+                    <input type="text" id="globalSearchInput" class="form-control" placeholder="Search all columns...">
+                    <button type="button" id="clearSearchBtn" class="clear-btn" title="Clear search">
+                        <i class="bi bi-x-circle-fill"></i>
+                    </button>
+                </div>
+
+                <!-- Quick Filter Chips -->
+                <div class="d-none d-lg-flex gap-1 align-items-center">
+                    <span class="text-muted small me-1">Quick:</span>
+                    <button class="btn btn-sm btn-outline-secondary py-0 px-2 quick-filter-btn" data-filter="all">All</button>
+                    <button class="btn btn-sm btn-outline-secondary py-0 px-2 quick-filter-btn" data-filter="Engineering">Engineering</button>
+                    <button class="btn btn-sm btn-outline-secondary py-0 px-2 quick-filter-btn" data-filter="Active">Active</button>
+                    <button class="btn btn-sm btn-outline-secondary py-0 px-2 quick-filter-btn" data-filter="HighSalary">&gt; $100k</button>
+                </div>
+            </div>
+
+            <!-- Right Side: Tools, Density, Columns, Export -->
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                
+                <!-- Row Height / Density Switcher -->
+                <div class="btn-group btn-group-sm" role="group" aria-label="Row Height">
+                    <button type="button" class="btn btn-outline-secondary active density-btn" data-density="dense" title="Dense View (Compact)">
+                        <i class="bi bi-distribute-vertical"></i> Dense
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary density-btn" data-density="normal" title="Normal View">
+                        <i class="bi bi-list"></i> Normal
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary density-btn" data-density="relaxed" title="Relaxed View (Comfortable)">
+                        <i class="bi bi-view-stacked"></i> Relaxed
+                    </button>
+                </div>
+
+                <!-- Toggle Column Filter Row -->
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="btnToggleFilterRow" title="Toggle column search/filter row">
+                    <i class="bi bi-funnel"></i> Filters
+                </button>
+
+                <!-- Column Chooser Dropdown -->
+                <div class="dropdown">
+                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside">
+                        <i class="bi bi-layout-three-columns"></i> Columns
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end p-2 veltro-col-menu shadow" id="columnVisibilityMenu">
+                        <h6 class="dropdown-header px-1">Visible Columns</h6>
+                        <div class="form-check form-switch mb-1">
+                            <input class="form-check-input col-toggle-check" type="checkbox" data-col="id" id="colToggle_id" checked>
+                            <label class="form-check-label small" for="colToggle_id">ID (Frozen)</label>
+                        </div>
+                        <div class="form-check form-switch mb-1">
+                            <input class="form-check-input col-toggle-check" type="checkbox" data-col="name" id="colToggle_name" checked>
+                            <label class="form-check-label small" for="colToggle_name">Employee Name (Frozen)</label>
+                        </div>
+                        <div class="form-check form-switch mb-1">
+                            <input class="form-check-input col-toggle-check" type="checkbox" data-col="role" id="colToggle_role" checked>
+                            <label class="form-check-label small" for="colToggle_role">Role</label>
+                        </div>
+                        <div class="form-check form-switch mb-1">
+                            <input class="form-check-input col-toggle-check" type="checkbox" data-col="dept" id="colToggle_dept" checked>
+                            <label class="form-check-label small" for="colToggle_dept">Department</label>
+                        </div>
+                        <div class="form-check form-switch mb-1">
+                            <input class="form-check-input col-toggle-check" type="checkbox" data-col="status" id="colToggle_status" checked>
+                            <label class="form-check-label small" for="colToggle_status">Status</label>
+                        </div>
+                        <div class="form-check form-switch mb-1">
+                            <input class="form-check-input col-toggle-check" type="checkbox" data-col="hiredate" id="colToggle_hiredate" checked>
+                            <label class="form-check-label small" for="colToggle_hiredate">Hire Date</label>
+                        </div>
+                        <div class="form-check form-switch mb-1">
+                            <input class="form-check-input col-toggle-check" type="checkbox" data-col="salary" id="colToggle_salary" checked>
+                            <label class="form-check-label small" for="colToggle_salary">Salary</label>
+                        </div>
+                        <div class="form-check form-switch mb-1">
+                            <input class="form-check-input col-toggle-check" type="checkbox" data-col="rating" id="colToggle_rating" checked>
+                            <label class="form-check-label small" for="colToggle_rating">Rating</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Export Menu -->
+                <div class="dropdown">
+                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                        <i class="bi bi-download"></i> Export
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                        <li><a class="dropdown-item small" href="javascript:void(0)" id="exportCsvBtn"><i class="bi bi-filetype-csv me-2 text-success"></i>Export to CSV</a></li>
+                        <li><a class="dropdown-item small" href="javascript:void(0)" id="exportJsonBtn"><i class="bi bi-filetype-json me-2 text-warning"></i>Export to JSON</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item small" href="javascript:window.print()"><i class="bi bi-printer me-2 text-primary"></i>Print Grid</a></li>
+                    </ul>
+                </div>
+
+                <!-- Reset Button -->
+                <button type="button" class="btn btn-sm btn-outline-danger" id="btnResetGrid" title="Reset all sorting and filters">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- 2. GROUPING DRAG & DROP BAR (Enterprise Feature) -->
+        <div class="veltro-group-zone" id="veltroGroupZone">
+            <i class="bi bi-diagram-3 text-primary"></i>
+            <span>Grouping:</span>
+            <div id="activeGroupTags" class="d-inline-flex gap-1 align-items-center">
+                <span class="text-muted fst-italic">Drag a column header here to group by that column, or click to group by Department:</span>
+                <button class="btn btn-xs btn-outline-primary py-0 px-2" style="font-size: 0.75rem;" id="quickGroupByDept">
+                    + Group by Dept
+                </button>
+            </div>
+        </div>
+
+        <!-- 3. SCROLLABLE GRID CONTAINER (Supports Horizontal & Vertical Scroll + Frozen Columns) -->
+        <div class="veltro-grid-container" id="gridContainer">
+            <table class="veltro-table" id="mainGridTable">
+                
+                <!-- HEADER WITH DRAG-AND-DROP, RESIZE, SORTING, AND FROZEN COLUMNS -->
+                <thead class="veltro-thead">
+                    <tr id="headerRow">
+                        
+                        <!-- Col 0: Frozen Checkbox Selection Column (Fixed Width 44px, Frozen Left 0px) -->
+                        <th class="veltro-th veltro-frozen-left" style="left: 0; width: 44px; min-width: 44px; max-width: 44px; text-align: center;">
+                            <input class="form-check-input" type="checkbox" id="selectAllCheckbox" title="Select All Rows">
+                        </th>
+
+                        <!-- Col 1: Frozen Expander Column (Fixed Width 36px, Frozen Left 44px) -->
+                        <th class="veltro-th veltro-frozen-left" style="left: 44px; width: 36px; min-width: 36px; max-width: 36px; text-align: center;">
+                            <i class="bi bi-arrows-expand text-muted" title="Expand/Collapse"></i>
+                        </th>
+
+                        <!-- Col 2: Frozen Column: ID (Fixed Width 80px, Frozen Left 80px) -->
+                        <th class="veltro-th veltro-frozen-left" data-column="id" draggable="true" style="left: 80px; width: 80px; min-width: 80px;">
+                            <div class="veltro-th-content">
+                                <span class="veltro-drag-handle bi bi-grip-vertical" title="Drag to reorder"></span>
+                                <div class="veltro-th-title" onclick="veltroGrid.toggleSort('id')">
+                                    <span>ID</span>
+                                    <i class="bi bi-arrow-down-up veltro-sort-icon" id="sort-icon-id"></i>
+                                </div>
+                            </div>
+                            <div class="veltro-resizer" onmousedown="veltroGrid.initResize(event, this)"></div>
+                        </th>
+
+                        <!-- Col 3: Frozen Column: Name (Fixed Width 180px, Frozen Left 160px with shadow) -->
+                        <th class="veltro-th veltro-frozen-left veltro-frozen-left-shadow" data-column="name" draggable="true" style="left: 160px; width: 190px; min-width: 150px;">
+                            <div class="veltro-th-content">
+                                <span class="veltro-drag-handle bi bi-grip-vertical"></span>
+                                <div class="veltro-th-title" onclick="veltroGrid.toggleSort('name')">
+                                    <span>Employee Name</span>
+                                    <i class="bi bi-arrow-down-up veltro-sort-icon" id="sort-icon-name"></i>
+                                </div>
+                                <span class="badge bg-primary-subtle text-primary border rounded-pill" style="font-size:0.65rem;" title="Frozen Column">Pinned</span>
+                            </div>
+                            <div class="veltro-resizer" onmousedown="veltroGrid.initResize(event, this)"></div>
+                        </th>
+
+                        <!-- Col 4: Regular Column: Role -->
+                        <th class="veltro-th" data-column="role" draggable="true" style="width: 170px; min-width: 130px;">
+                            <div class="veltro-th-content">
+                                <span class="veltro-drag-handle bi bi-grip-vertical"></span>
+                                <div class="veltro-th-title" onclick="veltroGrid.toggleSort('role')">
+                                    <span>Role / Title</span>
+                                    <i class="bi bi-arrow-down-up veltro-sort-icon" id="sort-icon-role"></i>
+                                </div>
+                            </div>
+                            <div class="veltro-resizer" onmousedown="veltroGrid.initResize(event, this)"></div>
+                        </th>
+
+                        <!-- Col 5: Regular Column: Department -->
+                        <th class="veltro-th" data-column="dept" draggable="true" style="width: 160px; min-width: 120px;">
+                            <div class="veltro-th-content">
+                                <span class="veltro-drag-handle bi bi-grip-vertical"></span>
+                                <div class="veltro-th-title" onclick="veltroGrid.toggleSort('dept')">
+                                    <span>Department</span>
+                                    <i class="bi bi-arrow-down-up veltro-sort-icon" id="sort-icon-dept"></i>
+                                </div>
+                            </div>
+                            <div class="veltro-resizer" onmousedown="veltroGrid.initResize(event, this)"></div>
+                        </th>
+
+                        <!-- Col 6: Regular Column: Status -->
+                        <th class="veltro-th" data-column="status" draggable="true" style="width: 130px; min-width: 110px;">
+                            <div class="veltro-th-content">
+                                <span class="veltro-drag-handle bi bi-grip-vertical"></span>
+                                <div class="veltro-th-title" onclick="veltroGrid.toggleSort('status')">
+                                    <span>Status</span>
+                                    <i class="bi bi-arrow-down-up veltro-sort-icon" id="sort-icon-status"></i>
+                                </div>
+                            </div>
+                            <div class="veltro-resizer" onmousedown="veltroGrid.initResize(event, this)"></div>
+                        </th>
+
+                        <!-- Col 7: Regular Column: Hire Date -->
+                        <th class="veltro-th" data-column="hiredate" draggable="true" style="width: 140px; min-width: 120px;">
+                            <div class="veltro-th-content">
+                                <span class="veltro-drag-handle bi bi-grip-vertical"></span>
+                                <div class="veltro-th-title" onclick="veltroGrid.toggleSort('hiredate')">
+                                    <span>Hire Date</span>
+                                    <i class="bi bi-arrow-down-up veltro-sort-icon" id="sort-icon-hiredate"></i>
+                                </div>
+                            </div>
+                            <div class="veltro-resizer" onmousedown="veltroGrid.initResize(event, this)"></div>
+                        </th>
+
+                        <!-- Col 8: Regular Column: Salary (Numeric) -->
+                        <th class="veltro-th" data-column="salary" draggable="true" style="width: 140px; min-width: 120px; text-align: right;">
+                            <div class="veltro-th-content justify-content-end">
+                                <span class="veltro-drag-handle bi bi-grip-vertical"></span>
+                                <div class="veltro-th-title" onclick="veltroGrid.toggleSort('salary')">
+                                    <span>Salary</span>
+                                    <i class="bi bi-arrow-down-up veltro-sort-icon" id="sort-icon-salary"></i>
+                                </div>
+                            </div>
+                            <div class="veltro-resizer" onmousedown="veltroGrid.initResize(event, this)"></div>
+                        </th>
+
+                        <!-- Col 9: Regular Column: Performance Rating -->
+                        <th class="veltro-th" data-column="rating" draggable="true" style="width: 130px; min-width: 110px; text-align: center;">
+                            <div class="veltro-th-content justify-content-center">
+                                <span class="veltro-drag-handle bi bi-grip-vertical"></span>
+                                <div class="veltro-th-title" onclick="veltroGrid.toggleSort('rating')">
+                                    <span>Rating</span>
+                                    <i class="bi bi-arrow-down-up veltro-sort-icon" id="sort-icon-rating"></i>
+                                </div>
+                            </div>
+                            <div class="veltro-resizer" onmousedown="veltroGrid.initResize(event, this)"></div>
+                        </th>
+
+                        <!-- Col 10: Frozen Right Actions Column (Pinned Right: 0, with shadow) -->
+                        <th class="veltro-th veltro-frozen-right veltro-frozen-right-shadow" style="width: 110px; min-width: 110px; text-align: center;">
+                            <span>Actions</span>
+                        </th>
+                    </tr>
+
+                    <!-- COLUMN-LEVEL SEARCH / FILTER ROW (Can be toggled) -->
+                    <tr class="veltro-filter-row" id="filterRow">
+                        <!-- Frozen cols filters -->
+                        <th class="veltro-frozen-left" style="left:0;"></th>
+                        <th class="veltro-frozen-left" style="left:44px;"></th>
+                        <th class="veltro-frozen-left" style="left:80px;">
+                            <input type="text" class="veltro-filter-input col-filter" data-col="id" placeholder="Filter ID">
+                        </th>
+                        <th class="veltro-frozen-left veltro-frozen-left-shadow" style="left:160px;">
+                            <input type="text" class="veltro-filter-input col-filter" data-col="name" placeholder="Search name...">
+                        </th>
+                        <!-- Regular cols filters -->
+                        <th>
+                            <input type="text" class="veltro-filter-input col-filter" data-col="role" placeholder="Search role...">
+                        </th>
+                        <th>
+                            <select class="veltro-filter-input col-filter" data-col="dept">
+                                <option value="">All Depts</option>
+                                <option value="Engineering">Engineering</option>
+                                <option value="Marketing">Marketing</option>
+                                <option value="Sales">Sales</option>
+                                <option value="Finance">Finance</option>
+                                <option value="Human Resources">Human Resources</option>
+                            </select>
+                        </th>
+                        <th>
+                            <select class="veltro-filter-input col-filter" data-col="status">
+                                <option value="">All</option>
+                                <option value="Active">Active</option>
+                                <option value="Pending">Pending</option>
+                                <option value="Inactive">Inactive</option>
+                            </select>
+                        </th>
+                        <th>
+                            <input type="text" class="veltro-filter-input col-filter" data-col="hiredate" placeholder="Year or Date...">
+                        </th>
+                        <th>
+                            <input type="number" class="veltro-filter-input col-filter text-end" data-col="salary" placeholder="Min Salary">
+                        </th>
+                        <th>
+                            <select class="veltro-filter-input col-filter text-center" data-col="rating">
+                                <option value="">All</option>
+                                <option value="5">5 Stars</option>
+                                <option value="4">4+ Stars</option>
+                                <option value="3">3+ Stars</option>
+                            </select>
+                        </th>
+                        <!-- Frozen actions filter -->
+                        <th class="veltro-frozen-right veltro-frozen-right-shadow text-center">
+                            <button class="btn btn-xs btn-link p-0 text-decoration-none small text-danger" onclick="veltroGrid.clearAllFilters()" title="Clear column filters">
+                                Clear
+                            </button>
+                        </th>
+                    </tr>
+                </thead>
+
+                <!-- GRID BODY (Rendered dynamically or via Blazor @foreach) -->
+                <tbody id="gridBody">
+                    <!-- Rows populated by JS/Blazor -->
+                </tbody>
+
+                <!-- AGGREGATION & SUMMARY ROW -->
+                <tfoot>
+                    <tr class="veltro-summary-row">
+                        <td class="veltro-frozen-left" style="left:0;"></td>
+                        <td class="veltro-frozen-left" style="left:44px;"></td>
+                        <td class="veltro-frozen-left" style="left:80px; font-weight: bold;">Total</td>
+                        <td class="veltro-frozen-left veltro-frozen-left-shadow" style="left:160px;" id="summaryRowCount">-- rows</td>
+                        <td>--</td>
+                        <td>--</td>
+                        <td>--</td>
+                        <td>--</td>
+                        <td class="text-end" id="summaryTotalSalary" style="color: #16a34a;">--</td>
+                        <td class="text-center" id="summaryAvgRating">--</td>
+                        <td class="veltro-frozen-right veltro-frozen-right-shadow"></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <!-- 4. FOOTER & PAGINATION AREA -->
+        <div class="veltro-footer">
+            
+            <!-- Left: Total Rows Count & Selection Summary -->
+            <div class="d-flex align-items-center gap-2">
+                <span id="paginationSummary" class="text-muted">
+                    Showing <strong>1</strong> to <strong>10</strong> of <strong>50</strong> entries
+                </span>
+                <span id="selectionSummary" class="badge bg-primary-subtle text-primary d-none">
+                    0 selected
+                </span>
+            </div>
+
+            <!-- Center & Right: Page Size & Pagination Controls -->
+            <div class="d-flex align-items-center gap-3 flex-wrap">
+                <!-- Page size selector -->
+                <div class="d-flex align-items-center gap-1.5">
+                    <label for="pageSizeSelect" class="text-muted small text-nowrap mb-0">Rows per page:</label>
+                    <select id="pageSizeSelect" class="form-select form-select-sm" style="width: 72px;">
+                        <option value="5">5</option>
+                        <option value="10" selected>10</option>
+                        <option value="20">20</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                    </select>
+                </div>
+
+                <!-- Pagination Buttons -->
+                <ul class="veltro-pagination" id="paginationControls">
+                    <li>
+                        <button class="veltro-page-btn" id="btnFirstPage" title="First Page">
+                            <i class="bi bi-chevron-double-left"></i>
+                        </button>
+                    </li>
+                    <li>
+                        <button class="veltro-page-btn" id="btnPrevPage" title="Previous Page">
+                            <i class="bi bi-chevron-left"></i>
+                        </button>
+                    </li>
+                    
+                    <!-- Dynamic Page Numbers Injected Here -->
+                    <div id="pageNumbersContainer" class="d-flex gap-1"></div>
+
+                    <li>
+                        <button class="veltro-page-btn" id="btnNextPage" title="Next Page">
+                            <i class="bi bi-chevron-right"></i>
+                        </button>
+                    </li>
+                    <li>
+                        <button class="veltro-page-btn" id="btnLastPage" title="Last Page">
+                            <i class="bi bi-chevron-double-right"></i>
+                        </button>
+                    </li>
+                </ul>
+
+                <!-- Jump to page input -->
+                <div class="d-flex align-items-center gap-1">
+                    <span class="text-muted small">Go to:</span>
+                    <input type="number" id="jumpToPageInput" class="form-control form-control-sm text-center" min="1" style="width: 54px;" placeholder="1">
+                </div>
+            </div>
+        </div>
+
+    </div><!-- End veltro-grid-wrapper -->
+
+    <!-- INLINE ROW EDIT / DETAILS MODAL (Example for developers) -->
+    <div class="modal fade" id="employeeEditModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="modalTitle">Edit Employee</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editEmployeeForm">
+                        <input type="hidden" id="editEmployeeId">
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Employee Name</label>
+                            <input type="text" class="form-control" id="editEmployeeName" required>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Role</label>
+                                <input type="text" class="form-control" id="editEmployeeRole" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Department</label>
+                                <select class="form-select" id="editEmployeeDept">
+                                    <option value="Engineering">Engineering</option>
+                                    <option value="Marketing">Marketing</option>
+                                    <option value="Sales">Sales</option>
+                                    <option value="Finance">Finance</option>
+                                    <option value="Human Resources">Human Resources</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Salary ($)</label>
+                                <input type="number" class="form-control" id="editEmployeeSalary" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Status</label>
+                                <select class="form-select" id="editEmployeeStatus">
+                                    <option value="Active">Active</option>
+                                    <option value="Pending">Pending</option>
+                                    <option value="Inactive">Inactive</option>
+                                </select>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-sm btn-primary" onclick="veltroGrid.saveEditedEmployee()">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CODE SNIPPET REFERENCE FOR BLAZOR DEVELOPER -->
+    <div class="card mt-4 border-0 shadow-sm">
+        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-2.5">
+            <span class="fw-semibold small"><i class="bi bi-file-earmark-code me-1"></i> Blazor Implementation Blueprint (.razor example)</span>
+            <span class="badge bg-secondary">VeltroGrid v1.0 Architecture</span>
+        </div>
+        <div class="card-body p-0">
+            <pre class="m-0 p-3 bg-dark-subtle text-body rounded-bottom" style="font-size: 0.82rem; font-family: var(--veltro-font-mono);">
+<code>&lt;!-- How this HTML maps into your C# Blazor Component --&gt;
+&lt;VeltroGrid TItem="Employee" Items="@employees" Density="GridDensity.Normal" EnableGlobalSearch="true" EnableGrouping="true"&gt;
+    &lt;!-- Frozen Columns --&gt;
+    &lt;VeltroSelectionColumn TItem="Employee" Frozen="FrozenPosition.Left" Width="44px" /&gt;
+    &lt;VeltroDetailColumn TItem="Employee" Frozen="FrozenPosition.Left" Width="36px"&gt;
+        &lt;DetailTemplate Context="emp"&gt;
+            &lt;div class="p-3"&gt;Skills, Projects &amp; Direct Reports for @emp.Name&lt;/div&gt;
+        &lt;/DetailTemplate&gt;
+    &lt;/VeltroDetailColumn&gt;
+    
+    &lt;VeltroColumn TItem="Employee" Property="@(e =&gt; e.Id)" Title="ID" Frozen="FrozenPosition.Left" Width="80px" Sortable="true" /&gt;
+    &lt;VeltroColumn TItem="Employee" Property="@(e =&gt; e.Name)" Title="Employee Name" Frozen="FrozenPosition.Left" Width="190px" Sortable="true" Filterable="true" /&gt;
+
+    &lt;!-- Scrollable Columns --&gt;
+    &lt;VeltroColumn TItem="Employee" Property="@(e =&gt; e.Role)" Title="Role / Title" Width="170px" Sortable="true" Filterable="true" /&gt;
+    &lt;VeltroColumn TItem="Employee" Property="@(e =&gt; e.Department)" Title="Department" Width="160px" Sortable="true" Groupable="true" /&gt;
+    &lt;VeltroColumn TItem="Employee" Property="@(e =&gt; e.Status)" Title="Status" Width="130px"&gt;
+        &lt;CellTemplate Context="emp"&gt;
+            &lt;span class="badge-status badge-status-@emp.Status.ToLower()"&gt;@emp.Status&lt;/span&gt;
+        &lt;/CellTemplate&gt;
+    &lt;/VeltroColumn&gt;
+    &lt;VeltroColumn TItem="Employee" Property="@(e =&gt; e.Salary)" Title="Salary" Format="C0" Align="TextAlign.Right" Aggregate="AggregateType.Sum" /&gt;
+    
+    &lt;!-- Frozen Right Actions Column --&gt;
+    &lt;VeltroActionColumn TItem="Employee" Frozen="FrozenPosition.Right" Width="110px"&gt;
+        &lt;CellTemplate Context="emp"&gt;
+            &lt;button class="btn btn-sm btn-outline-primary" @onclick="() =&gt; Edit(emp)"&gt;Edit&lt;/button&gt;
+        &lt;/CellTemplate&gt;
+    &lt;/VeltroActionColumn&gt;
+
+    &lt;!-- Grid Pager with Aggregation --&gt;
+    &lt;VeltroPager PageSizes="new[] { 5, 10, 20, 50, 100 }" ShowPageJump="true" ShowTotalCount="true" /&gt;
+&lt;/VeltroGrid&gt;</code></pre>
+        </div>
+    </div>
+
+</div>
+
+<!-- Bootstrap 5.3 JS Bundle -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- JAVASCRIPT ENGINE FOR INTERACTIVE DEMONSTRATION -->
+<script>
+/**
+ * VeltroGrid Reference Engine
+ * Demonstrates:
+ * 1. Global Search with Term Highlighting
+ * 2. Column-level filtering
+ * 3. Sorting (ASC, DESC, Clear)
+ * 4. Frozen columns calculation & styling
+ * 5. Drag & drop column reordering
+ * 6. Interactive column width resizing
+ * 7. Density switcher (Dense / Normal / Relaxed)
+ * 8. Pagination & rows-per-page selector
+ * 9. Master-Detail row expand/collapse
+ * 10. Multi-row selection & master checkbox state
+ * 11. Column visibility toggling
+ * 12. Aggregations (Total salary, average rating)
+ * 13. CSV/JSON Export
+ */
+
+class VeltroGridDemo {
+    constructor() {
+        this.rawData = this.generateSampleData(65);
+        this.filteredData = [...this.rawData];
+        
+        // State
+        this.currentPage = 1;
+        this.pageSize = 10;
+        this.sortColumn = null;
+        this.sortDirection = null; // 'asc', 'desc'
+        this.globalSearch = '';
+        this.columnFilters = {};
+        this.selectedRowIds = new Set();
+        this.expandedRowIds = new Set();
+        this.groupBy = null; // e.g. 'dept'
+
+        // DOM elements
+        this.tbody = document.getElementById('gridBody');
+        this.globalSearchInput = document.getElementById('globalSearchInput');
+        this.clearSearchBtn = document.getElementById('clearSearchBtn');
+        this.pageSizeSelect = document.getElementById('pageSizeSelect');
+        this.selectAllCheckbox = document.getElementById('selectAllCheckbox');
+        this.wrapper = document.getElementById('veltroGridWrapper');
+        
+        this.init();
+    }
+
+    init() {
+        this.bindEvents();
+        this.initDragAndDropColumns();
+        this.updateStickyPositions();
+        this.refresh();
+    }
+
+    // 1. SAMPLE DATA GENERATOR
+    generateSampleData(count) {
+        const firstNames = ['James', 'Mary', 'Robert', 'Patricia', 'John', 'Jennifer', 'Michael', 'Linda', 'David', 'Elizabeth', 'William', 'Barbara', 'Richard', 'Susan', 'Joseph', 'Jessica'];
+        const lastNames = ['Smith', 'Johnson', 'Williams', 'Brown', 'Jones', 'Garcia', 'Miller', 'Davis', 'Rodriguez', 'Martinez', 'Hernandez', 'Lopez', 'Gonzalez', 'Wilson', 'Anderson'];
+        const depts = ['Engineering', 'Marketing', 'Sales', 'Finance', 'Human Resources'];
+        const roles = {
+            'Engineering': ['Full Stack Dev', 'Blazor Specialist', 'DevOps Architect', 'QA Engineer', 'Tech Lead'],
+            'Marketing': ['Growth Marketer', 'Content Writer', 'SEO Manager', 'Creative Lead'],
+            'Sales': ['Account Executive', 'Sales Director', 'BDR Specialist', 'Customer Success'],
+            'Finance': ['Financial Analyst', 'Senior Accountant', 'Controller', 'Auditor'],
+            'Human Resources': ['HR Manager', 'Talent Recruiter', 'People Operations', 'HR Generalist']
+        };
+        const statuses = ['Active', 'Active', 'Active', 'Pending', 'Inactive'];
+
+        const data = [];
+        for (let i = 1; i <= count; i++) {
+            const dept = depts[Math.floor(Math.random() * depts.length)];
+            const roleList = roles[dept];
+            const role = roleList[Math.floor(Math.random() * roleList.length)];
+            const fname = firstNames[Math.floor(Math.random() * firstNames.length)];
+            const lname = lastNames[Math.floor(Math.random() * lastNames.length)];
+            const status = statuses[Math.floor(Math.random() * statuses.length)];
+            const salary = Math.floor(45000 + Math.random() * 95000);
+            const rating = (3.0 + Math.random() * 2.0).toFixed(1);
+            const year = 2018 + Math.floor(Math.random() * 7);
+            const month = String(Math.floor(1 + Math.random() * 12)).padStart(2, '0');
+            const day = String(Math.floor(1 + Math.random() * 28)).padStart(2, '0');
+
+            data.push({
+                id: 1000 + i,
+                name: `${fname} ${lname}`,
+                email: `${fname.toLowerCase()}.${lname.toLowerCase()}@veltrogrid.io`,
+                phone: `+1 (555) ${Math.floor(100+Math.random()*900)}-${Math.floor(1000+Math.random()*9000)}`,
+                dept: dept,
+                role: role,
+                status: status,
+                hiredate: `${year}-${month}-${day}`,
+                salary: salary,
+                rating: parseFloat(rating),
+                bio: `Senior contributor with expertise in modular distributed systems and high-throughput data processing. Joined team in ${year}.`
+            });
+        }
+        return data;
+    }
+
+    // 2. EVENT BINDING
+    bindEvents() {
+        // Global Search
+        this.globalSearchInput.addEventListener('input', (e) => {
+            this.globalSearch = e.target.value.trim().toLowerCase();
+            this.clearSearchBtn.style.display = this.globalSearch ? 'block' : 'none';
+            this.currentPage = 1;
+            this.refresh();
+        });
+
+        this.clearSearchBtn.addEventListener('click', () => {
+            this.globalSearchInput.value = '';
+            this.globalSearch = '';
+            this.clearSearchBtn.style.display = 'none';
+            this.currentPage = 1;
+            this.refresh();
+        });
+
+        // Column Search / Filters
+        document.querySelectorAll('.col-filter').forEach(input => {
+            input.addEventListener('input', (e) => {
+                const col = e.target.dataset.col;
+                const val = e.target.value.trim().toLowerCase();
+                if (val) {
+                    this.columnFilters[col] = val;
+                } else {
+                    delete this.columnFilters[col];
+                }
+                this.currentPage = 1;
+                this.refresh();
+            });
+        });
+
+        // Page Size
+        this.pageSizeSelect.addEventListener('change', (e) => {
+            this.pageSize = parseInt(e.target.value, 10);
+            this.currentPage = 1;
+            this.refresh();
+        });
+
+        // Pagination buttons
+        document.getElementById('btnFirstPage').addEventListener('click', () => this.goToPage(1));
+        document.getElementById('btnPrevPage').addEventListener('click', () => this.goToPage(this.currentPage - 1));
+        document.getElementById('btnNextPage').addEventListener('click', () => this.goToPage(this.currentPage + 1));
+        document.getElementById('btnLastPage').addEventListener('click', () => this.goToPage(this.getTotalPages()));
+        
+        // Jump to Page
+        const jumpInput = document.getElementById('jumpToPageInput');
+        jumpInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                const page = parseInt(jumpInput.value, 10);
+                if (page >= 1 && page <= this.getTotalPages()) {
+                    this.goToPage(page);
+                }
+            }
+        });
+
+        // Select All Master Checkbox
+        this.selectAllCheckbox.addEventListener('change', (e) => {
+            const pageData = this.getCurrentPageData();
+            if (e.target.checked) {
+                pageData.forEach(row => this.selectedRowIds.add(row.id));
+            } else {
+                pageData.forEach(row => this.selectedRowIds.delete(row.id));
+            }
+            this.updateSelectionSummary();
+            this.renderTableBody();
+        });
+
+        // Density Switcher Buttons
+        document.querySelectorAll('.density-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.density-btn').forEach(b => b.classList.remove('active'));
+                const target = e.currentTarget;
+                target.classList.add('active');
+                const density = target.dataset.density;
+                this.wrapper.classList.remove('veltro-density-dense', 'veltro-density-normal', 'veltro-density-relaxed');
+                this.wrapper.classList.add(`veltro-density-${density}`);
+            });
+        });
+
+        // Quick Filters
+        document.querySelectorAll('.quick-filter-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.quick-filter-btn').forEach(b => b.classList.replace('btn-primary', 'btn-outline-secondary'));
+                const target = e.currentTarget;
+                target.classList.replace('btn-outline-secondary', 'btn-primary');
+                
+                const filterType = target.dataset.filter;
+                this.clearAllFilters(false);
+
+                if (filterType === 'Engineering') {
+                    this.columnFilters['dept'] = 'engineering';
+                    const deptSelect = document.querySelector('.col-filter[data-col="dept"]');
+                    if (deptSelect) deptSelect.value = 'Engineering';
+                } else if (filterType === 'Active') {
+                    this.columnFilters['status'] = 'active';
+                    const statusSelect = document.querySelector('.col-filter[data-col="status"]');
+                    if (statusSelect) statusSelect.value = 'Active';
+                } else if (filterType === 'HighSalary') {
+                    this.columnFilters['salary'] = '100000';
+                    const salInput = document.querySelector('.col-filter[data-col="salary"]');
+                    if (salInput) salInput.value = '100000';
+                }
+                this.currentPage = 1;
+                this.refresh();
+            });
+        });
+
+        // Toggle Filter Row Visibility
+        document.getElementById('btnToggleFilterRow').addEventListener('click', () => {
+            const filterRow = document.getElementById('filterRow');
+            filterRow.style.display = (filterRow.style.display === 'none') ? '' : 'none';
+        });
+
+        // Column Visibility checkboxes
+        document.querySelectorAll('.col-toggle-check').forEach(chk => {
+            chk.addEventListener('change', (e) => {
+                const colName = e.target.dataset.col;
+                const isVisible = e.target.checked;
+                this.setColumnVisibility(colName, isVisible);
+            });
+        });
+
+        // Theme Toggle (Light / Dark)
+        const themeBtn = document.getElementById('btnThemeToggle');
+        themeBtn.addEventListener('click', () => {
+            const html = document.documentElement;
+            const isDark = html.getAttribute('data-bs-theme') === 'dark';
+            html.setAttribute('data-bs-theme', isDark ? 'light' : 'dark');
+            const icon = document.getElementById('themeIcon');
+            icon.className = isDark ? 'bi bi-moon-stars' : 'bi bi-sun';
+        });
+
+        // Reset Grid
+        document.getElementById('btnResetGrid').addEventListener('click', () => {
+            this.clearAllFilters();
+            this.sortColumn = null;
+            this.sortDirection = null;
+            this.updateSortIcons();
+            this.refresh();
+        });
+
+        // Quick Group by Dept
+        document.getElementById('quickGroupByDept').addEventListener('click', () => {
+            this.groupBy = this.groupBy === 'dept' ? null : 'dept';
+            document.getElementById('quickGroupByDept').textContent = this.groupBy === 'dept' ? '✓ Grouped by Dept (Click to Clear)' : '+ Group by Dept';
+            this.refresh();
+        });
+
+        // Export Buttons
+        document.getElementById('exportCsvBtn').addEventListener('click', () => this.exportCsv());
+        document.getElementById('exportJsonBtn').addEventListener('click', () => this.exportJson());
+    }
+
+    // 3. FILTERING & SORTING LOGIC
+    applyFilterAndSort() {
+        let result = [...this.rawData];
+
+        // Global search
+        if (this.globalSearch) {
+            result = result.filter(item => {
+                return Object.values(item).some(val => 
+                    String(val).toLowerCase().includes(this.globalSearch)
+                );
+            });
+        }
+
+        // Column-level filters
+        for (const [col, filterVal] of Object.entries(this.columnFilters)) {
+            if (!filterVal) continue;
+            result = result.filter(item => {
+                const val = item[col];
+                if (col === 'salary') {
+                    // numeric greater than or equal
+                    return val >= parseFloat(filterVal);
+                } else if (col === 'rating') {
+                    return val >= parseFloat(filterVal);
+                } else {
+                    return String(val).toLowerCase().includes(filterVal);
+                }
+            });
+        }
+
+        // Sorting
+        if (this.sortColumn && this.sortDirection) {
+            result.sort((a, b) => {
+                let valA = a[this.sortColumn];
+                let valB = b[this.sortColumn];
+
+                if (typeof valA === 'string') valA = valA.toLowerCase();
+                if (typeof valB === 'string') valB = valB.toLowerCase();
+
+                if (valA < valB) return this.sortDirection === 'asc' ? -1 : 1;
+                if (valA > valB) return this.sortDirection === 'asc' ? 1 : -1;
+                return 0;
+            });
+        }
+
+        this.filteredData = result;
+    }
+
+    toggleSort(colName) {
+        if (this.sortColumn === colName) {
+            if (this.sortDirection === 'asc') {
+                this.sortDirection = 'desc';
+            } else if (this.sortDirection === 'desc') {
+                this.sortColumn = null;
+                this.sortDirection = null;
+            }
+        } else {
+            this.sortColumn = colName;
+            this.sortDirection = 'asc';
+        }
+        this.updateSortIcons();
+        this.refresh();
+    }
+
+    updateSortIcons() {
+        document.querySelectorAll('.veltro-sort-icon').forEach(icon => {
+            icon.className = 'bi bi-arrow-down-up veltro-sort-icon';
+        });
+
+        if (this.sortColumn && this.sortDirection) {
+            const icon = document.getElementById(`sort-icon-${this.sortColumn}`);
+            if (icon) {
+                icon.className = this.sortDirection === 'asc' 
+                    ? 'bi bi-sort-down active veltro-sort-icon' 
+                    : 'bi bi-sort-up active veltro-sort-icon';
+            }
+        }
+    }
+
+    clearAllFilters(resetQuickButtons = true) {
+        this.globalSearch = '';
+        this.globalSearchInput.value = '';
+        this.clearSearchBtn.style.display = 'none';
+        this.columnFilters = {};
+        document.querySelectorAll('.col-filter').forEach(el => el.value = '');
+        
+        if (resetQuickButtons) {
+            document.querySelectorAll('.quick-filter-btn').forEach(b => b.classList.replace('btn-primary', 'btn-outline-secondary'));
+            document.querySelector('.quick-filter-btn[data-filter="all"]')?.classList.replace('btn-outline-secondary', 'btn-primary');
+        }
+        this.currentPage = 1;
+        this.refresh();
+    }
+
+    // 4. PAGINATION
+    getTotalPages() {
+        return Math.ceil(this.filteredData.length / this.pageSize) || 1;
+    }
+
+    goToPage(page) {
+        const total = this.getTotalPages();
+        if (page < 1) page = 1;
+        if (page > total) page = total;
+        this.currentPage = page;
+        this.refresh();
+    }
+
+    getCurrentPageData() {
+        const start = (this.currentPage - 1) * this.pageSize;
+        return this.filteredData.slice(start, start + this.pageSize);
+    }
+
+    renderPagination() {
+        const total = this.filteredData.length;
+        const totalPages = this.getTotalPages();
+        const start = total === 0 ? 0 : (this.currentPage - 1) * this.pageSize + 1;
+        const end = Math.min(this.currentPage * this.pageSize, total);
+
+        // Summary
+        document.getElementById('paginationSummary').innerHTML = 
+            `Showing <strong>${start}</strong> to <strong>${end}</strong> of <strong>${total}</strong> entries`;
+
+        // Buttons state
+        document.getElementById('btnFirstPage').disabled = this.currentPage === 1;
+        document.getElementById('btnPrevPage').disabled = this.currentPage === 1;
+        document.getElementById('btnNextPage').disabled = this.currentPage === totalPages || total === 0;
+        document.getElementById('btnLastPage').disabled = this.currentPage === totalPages || total === 0;
+
+        // Number Buttons
+        const container = document.getElementById('pageNumbersContainer');
+        container.innerHTML = '';
+
+        let pages = [];
+        if (totalPages <= 7) {
+            for (let i = 1; i <= totalPages; i++) pages.push(i);
+        } else {
+            if (this.currentPage <= 4) {
+                pages = [1, 2, 3, 4, 5, '...', totalPages];
+            } else if (this.currentPage >= totalPages - 3) {
+                pages = [1, '...', totalPages - 4, totalPages - 3, totalPages - 2, totalPages - 1, totalPages];
+            } else {
+                pages = [1, '...', this.currentPage - 1, this.currentPage, this.currentPage + 1, '...', totalPages];
+            }
+        }
+
+        pages.forEach(p => {
+            if (p === '...') {
+                const span = document.createElement('span');
+                span.className = 'px-1 text-muted align-self-center';
+                span.textContent = '...';
+                container.appendChild(span);
+            } else {
+                const btn = document.createElement('button');
+                btn.className = `veltro-page-btn ${p === this.currentPage ? 'active' : ''}`;
+                btn.textContent = p;
+                btn.addEventListener('click', () => this.goToPage(p));
+                container.appendChild(btn);
+            }
+        });
+    }
+
+    // 5. RENDERING TABLE BODY
+    highlightText(text, search) {
+        if (!search || !text) return text;
+        const escaped = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const regex = new RegExp(`(${escaped})`, 'gi');
+        return String(text).replace(regex, '<mark class="veltro-highlight">$1</mark>');
+    }
+
+    renderTableBody() {
+        const pageData = this.getCurrentPageData();
+        this.tbody.innerHTML = '';
+
+        if (pageData.length === 0) {
+            this.tbody.innerHTML = `
+                <tr>
+                    <td colspan="11" class="text-center py-5 text-muted">
+                        <i class="bi bi-inbox fs-1 d-block mb-2 text-secondary opacity-50"></i>
+                        <h6 class="fw-semibold">No matching records found</h6>
+                        <p class="small mb-2">Try clearing your filters or refining your search term.</p>
+                        <button class="btn btn-sm btn-outline-primary" onclick="veltroGrid.clearAllFilters()">Clear Filters</button>
+                    </td>
+                </tr>
+            `;
+            this.updateSummaryFooters();
+            return;
+        }
+
+        // Grouping Support
+        let groups = {};
+        if (this.groupBy) {
+            pageData.forEach(row => {
+                const key = row[this.groupBy] || 'Other';
+                if (!groups[key]) groups[key] = [];
+                groups[key].push(row);
+            });
+        } else {
+            groups['all'] = pageData;
+        }
+
+        for (const [groupName, rows] of Object.entries(groups)) {
+            if (this.groupBy) {
+                // Group Header Row
+                const groupTr = document.createElement('tr');
+                groupTr.className = 'table-light fw-bold';
+                groupTr.innerHTML = `
+                    <td colspan="11" class="py-2 px-3 text-primary border-bottom">
+                        <i class="bi bi-chevron-down me-1"></i> ${this.groupBy.toUpperCase()}: ${groupName} 
+                        <span class="badge bg-secondary-subtle text-secondary rounded-pill ms-2">${rows.length} items</span>
+                    </td>
+                `;
+                this.tbody.appendChild(groupTr);
+            }
+
+            rows.forEach(item => {
+                const isSelected = this.selectedRowIds.has(item.id);
+                const isExpanded = this.expandedRowIds.has(item.id);
+
+                const tr = document.createElement('tr');
+                tr.className = `veltro-tr ${isSelected ? 'selected' : ''}`;
+                tr.id = `row-${item.id}`;
+
+                // Status Badge Color
+                let statusBadgeClass = 'badge-status-active';
+                if (item.status === 'Pending') statusBadgeClass = 'badge-status-pending';
+                if (item.status === 'Inactive') statusBadgeClass = 'badge-status-inactive';
+
+                tr.innerHTML = `
+                    <!-- Col 0: Checkbox Selection (Frozen Left) -->
+                    <td class="veltro-td veltro-frozen-left text-center" style="left: 0; width: 44px;">
+                        <input class="form-check-input row-select-check" type="checkbox" data-id="${item.id}" ${isSelected ? 'checked' : ''}>
+                    </td>
+
+                    <!-- Col 1: Expander Toggle (Frozen Left) -->
+                    <td class="veltro-td veltro-frozen-left text-center" style="left: 44px; width: 36px;">
+                        <button class="btn btn-xs btn-link p-0 text-decoration-none row-expand-btn text-secondary" data-id="${item.id}">
+                            <i class="bi ${isExpanded ? 'bi-chevron-down text-primary' : 'bi-chevron-right'}"></i>
+                        </button>
+                    </td>
+
+                    <!-- Col 2: ID (Frozen Left) -->
+                    <td class="veltro-td veltro-frozen-left fw-mono text-muted" style="left: 80px;" data-col="id">
+                        #${this.highlightText(item.id, this.globalSearch)}
+                    </td>
+
+                    <!-- Col 3: Employee Name (Frozen Left with Shadow) -->
+                    <td class="veltro-td veltro-frozen-left veltro-frozen-left-shadow fw-semibold text-primary" style="left: 160px;" data-col="name">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center" style="width: 26px; height: 26px; font-size: 0.75rem;">
+                                ${item.name.charAt(0)}
+                            </div>
+                            <span>${this.highlightText(item.name, this.globalSearch)}</span>
+                        </div>
+                    </td>
+
+                    <!-- Col 4: Role -->
+                    <td class="veltro-td" data-col="role">
+                        ${this.highlightText(item.role, this.globalSearch)}
+                    </td>
+
+                    <!-- Col 5: Department -->
+                    <td class="veltro-td" data-col="dept">
+                        <span class="badge bg-light text-dark border">${this.highlightText(item.dept, this.globalSearch)}</span>
+                    </td>
+
+                    <!-- Col 6: Status -->
+                    <td class="veltro-td" data-col="status">
+                        <span class="badge-status ${statusBadgeClass}">
+                            <span class="rounded-circle" style="width: 6px; height: 6px; background: currentColor;"></span>
+                            ${item.status}
+                        </span>
+                    </td>
+
+                    <!-- Col 7: Hire Date -->
+                    <td class="veltro-td text-muted" data-col="hiredate">
+                        <i class="bi bi-calendar3 me-1 small opacity-75"></i>${item.hiredate}
+                    </td>
+
+                    <!-- Col 8: Salary -->
+                    <td class="veltro-td text-end fw-semibold" data-col="salary">
+                        $${item.salary.toLocaleString()}
+                    </td>
+
+                    <!-- Col 9: Rating -->
+                    <td class="veltro-td text-center" data-col="rating">
+                        <span class="text-warning"><i class="bi bi-star-fill me-1"></i></span>${item.rating}
+                    </td>
+
+                    <!-- Col 10: Actions (Frozen Right with Shadow) -->
+                    <td class="veltro-td veltro-frozen-right veltro-frozen-right-shadow text-center">
+                        <div class="btn-group btn-group-sm">
+                            <button class="btn btn-xs btn-outline-secondary py-0 px-1.5" onclick="veltroGrid.openEditModal(${item.id})" title="Edit">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button class="btn btn-xs btn-outline-danger py-0 px-1.5" onclick="veltroGrid.deleteRow(${item.id})" title="Delete">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+
+                this.tbody.appendChild(tr);
+
+                // If expanded, append master-detail row
+                if (isExpanded) {
+                    const detailTr = document.createElement('tr');
+                    detailTr.className = 'veltro-detail-row';
+                    detailTr.innerHTML = `
+                        <td colspan="11" class="veltro-td p-3">
+                            <div class="card border-0 bg-body shadow-sm">
+                                <div class="card-body">
+                                    <h6 class="card-title fw-bold text-primary mb-2">
+                                        <i class="bi bi-person-vcard me-1"></i> Master-Detail Profile: ${item.name}
+                                    </h6>
+                                    <div class="row g-3 small">
+                                        <div class="col-md-4">
+                                            <strong>Email:</strong> <a href="mailto:${item.email}" class="text-decoration-none">${item.email}</a><br>
+                                            <strong>Phone:</strong> ${item.phone}<br>
+                                            <strong>Department:</strong> ${item.dept}
+                                        </div>
+                                        <div class="col-md-4">
+                                            <strong>Role:</strong> ${item.role}<br>
+                                            <strong>Performance Rating:</strong> ${item.rating} / 5.0<br>
+                                            <strong>Status:</strong> ${item.status}
+                                        </div>
+                                        <div class="col-md-4">
+                                            <strong>Bio:</strong>
+                                            <p class="text-muted mb-0 mt-1">${item.bio}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                    `;
+                    this.tbody.appendChild(detailTr);
+                }
+            });
+        }
+
+        // Attach Row Checkbox events
+        this.tbody.querySelectorAll('.row-select-check').forEach(chk => {
+            chk.addEventListener('change', (e) => {
+                const id = parseInt(e.target.dataset.id, 10);
+                if (e.target.checked) {
+                    this.selectedRowIds.add(id);
+                    document.getElementById(`row-${id}`)?.classList.add('selected');
+                } else {
+                    this.selectedRowIds.delete(id);
+                    document.getElementById(`row-${id}`)?.classList.remove('selected');
+                }
+                this.updateSelectionSummary();
+            });
+        });
+
+        // Attach Expand buttons
+        this.tbody.querySelectorAll('.row-expand-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const id = parseInt(e.currentTarget.dataset.id, 10);
+                if (this.expandedRowIds.has(id)) {
+                    this.expandedRowIds.delete(id);
+                } else {
+                    this.expandedRowIds.add(id);
+                }
+                this.renderTableBody();
+            });
+        });
+
+        this.updateSelectionSummary();
+        this.updateSummaryFooters();
+    }
+
+    updateSelectionSummary() {
+        const count = this.selectedRowIds.size;
+        const summaryBadge = document.getElementById('selectionSummary');
+        if (count > 0) {
+            summaryBadge.textContent = `${count} selected`;
+            summaryBadge.classList.remove('d-none');
+        } else {
+            summaryBadge.classList.add('d-none');
+        }
+
+        // Master checkbox indeterminate state
+        const pageData = this.getCurrentPageData();
+        const pageIds = pageData.map(r => r.id);
+        const selectedOnPage = pageIds.filter(id => this.selectedRowIds.has(id)).length;
+
+        if (selectedOnPage === 0 || pageData.length === 0) {
+            this.selectAllCheckbox.checked = false;
+            this.selectAllCheckbox.indeterminate = false;
+        } else if (selectedOnPage === pageData.length) {
+            this.selectAllCheckbox.checked = true;
+            this.selectAllCheckbox.indeterminate = false;
+        } else {
+            this.selectAllCheckbox.checked = false;
+            this.selectAllCheckbox.indeterminate = true;
+        }
+    }
+
+    updateSummaryFooters() {
+        const totalRows = this.filteredData.length;
+        document.getElementById('summaryRowCount').textContent = `${totalRows} records`;
+
+        if (totalRows > 0) {
+            const sumSalary = this.filteredData.reduce((acc, curr) => acc + curr.salary, 0);
+            const avgRating = (this.filteredData.reduce((acc, curr) => acc + curr.rating, 0) / totalRows).toFixed(1);
+
+            document.getElementById('summaryTotalSalary').textContent = `$${sumSalary.toLocaleString()}`;
+            document.getElementById('summaryAvgRating').innerHTML = `<i class="bi bi-star-fill text-warning me-1"></i>${avgRating} avg`;
+        } else {
+            document.getElementById('summaryTotalSalary').textContent = '$0';
+            document.getElementById('summaryAvgRating').textContent = '--';
+        }
+    }
+
+    // 6. FROZEN / STICKY COLUMNS CALCULATION
+    updateStickyPositions() {
+        // Sticky left positions are calculated based on column widths:
+        // Col 0: Checkbox (0px, width 44px)
+        // Col 1: Expander (44px, width 36px)
+        // Col 2: ID (80px, width 80px)
+        // Col 3: Name (160px, width 190px)
+        // This makes sure frozen headers stay glued during horizontal scrolling.
+    }
+
+    // 7. DRAG AND DROP COLUMNS REORDERING
+    initDragAndDropColumns() {
+        const headers = document.querySelectorAll('.veltro-th[draggable="true"]');
+        let draggedCol = null;
+
+        headers.forEach(th => {
+            th.addEventListener('dragstart', (e) => {
+                draggedCol = th;
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/plain', th.dataset.column);
+                th.classList.add('dragging');
+            });
+
+            th.addEventListener('dragend', () => {
+                draggedCol = null;
+                headers.forEach(h => h.classList.remove('dragging', 'drag-over-left', 'drag-over-right'));
+            });
+
+            th.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                e.dataTransfer.dropEffect = 'move';
+                if (!draggedCol || draggedCol === th) return;
+
+                const rect = th.getBoundingClientRect();
+                const midX = rect.left + rect.width / 2;
+                if (e.clientX < midX) {
+                    th.classList.add('drag-over-left');
+                    th.classList.remove('drag-over-right');
+                } else {
+                    th.classList.add('drag-over-right');
+                    th.classList.remove('drag-over-left');
+                }
+            });
+
+            th.addEventListener('dragleave', () => {
+                th.classList.remove('drag-over-left', 'drag-over-right');
+            });
+
+            th.addEventListener('drop', (e) => {
+                e.preventDefault();
+                th.classList.remove('drag-over-left', 'drag-over-right');
+                if (!draggedCol || draggedCol === th) return;
+
+                const rect = th.getBoundingClientRect();
+                const midX = rect.left + rect.width / 2;
+                const insertBefore = e.clientX < midX;
+
+                const parent = th.parentNode;
+                if (insertBefore) {
+                    parent.insertBefore(draggedCol, th);
+                } else {
+                    parent.insertBefore(draggedCol, th.nextSibling);
+                }
+            });
+        });
+    }
+
+    // 8. COLUMN RESIZING HANDLER
+    initResize(e, resizer) {
+        e.preventDefault();
+        e.stopPropagation();
+
+        const th = resizer.parentElement;
+        const startX = e.pageX;
+        const startWidth = th.offsetWidth;
+        resizer.classList.add('resizing');
+
+        const onMouseMove = (moveEvent) => {
+            const currentX = moveEvent.pageX;
+            const newWidth = Math.max(50, startWidth + (currentX - startX));
+            th.style.width = `${newWidth}px`;
+            th.style.minWidth = `${newWidth}px`;
+        };
+
+        const onMouseUp = () => {
+            resizer.classList.remove('resizing');
+            document.removeEventListener('mousemove', onMouseMove);
+            document.removeEventListener('mouseup', onMouseUp);
+        };
+
+        document.addEventListener('mousemove', onMouseMove);
+        document.addEventListener('mouseup', onMouseUp);
+    }
+
+    // 9. COLUMN VISIBILITY TOGGLE
+    setColumnVisibility(colName, isVisible) {
+        const displayVal = isVisible ? '' : 'none';
+        // Header
+        const header = document.querySelector(`.veltro-th[data-column="${colName}"]`);
+        if (header) header.style.display = displayVal;
+
+        // Filter input th
+        const filterInput = document.querySelector(`.col-filter[data-col="${colName}"]`);
+        if (filterInput) filterInput.closest('th').style.display = displayVal;
+
+        // Cells
+        document.querySelectorAll(`.veltro-td[data-col="${colName}"]`).forEach(td => {
+            td.style.display = displayVal;
+        });
+    }
+
+    // 10. CRUD ACTIONS (Edit / Delete)
+    openEditModal(id) {
+        const emp = this.rawData.find(r => r.id === id);
+        if (!emp) return;
+
+        document.getElementById('editEmployeeId').value = emp.id;
+        document.getElementById('editEmployeeName').value = emp.name;
+        document.getElementById('editEmployeeRole').value = emp.role;
+        document.getElementById('editEmployeeDept').value = emp.dept;
+        document.getElementById('editEmployeeSalary').value = emp.salary;
+        document.getElementById('editEmployeeStatus').value = emp.status;
+
+        const modal = new bootstrap.Modal(document.getElementById('employeeEditModal'));
+        modal.show();
+    }
+
+    saveEditedEmployee() {
+        const id = parseInt(document.getElementById('editEmployeeId').value, 10);
+        const emp = this.rawData.find(r => r.id === id);
+        if (!emp) return;
+
+        emp.name = document.getElementById('editEmployeeName').value;
+        emp.role = document.getElementById('editEmployeeRole').value;
+        emp.dept = document.getElementById('editEmployeeDept').value;
+        emp.salary = parseFloat(document.getElementById('editEmployeeSalary').value) || 0;
+        emp.status = document.getElementById('editEmployeeStatus').value;
+
+        bootstrap.Modal.getInstance(document.getElementById('employeeEditModal')).hide();
+        this.refresh();
+    }
+
+    deleteRow(id) {
+        if (confirm(`Are you sure you want to delete employee #${id}?`)) {
+            this.rawData = this.rawData.filter(r => r.id !== id);
+            this.selectedRowIds.delete(id);
+            this.expandedRowIds.delete(id);
+            this.refresh();
+        }
+    }
+
+    // 11. EXPORT TO CSV / JSON
+    exportCsv() {
+        const headers = ['ID', 'Name', 'Role', 'Department', 'Status', 'Hire Date', 'Salary', 'Rating'];
+        const rows = this.filteredData.map(r => [
+            r.id,
+            `"${r.name}"`,
+            `"${r.role}"`,
+            `"${r.dept}"`,
+            `"${r.status}"`,
+            `"${r.hiredate}"`,
+            r.salary,
+            r.rating
+        ]);
+
+        const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement('a');
+        link.setAttribute('href', encodedUri);
+        link.setAttribute('download', 'veltrogrid_employees.csv');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    exportJson() {
+        const jsonContent = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(this.filteredData, null, 2));
+        const link = document.createElement('a');
+        link.setAttribute('href', jsonContent);
+        link.setAttribute('download', 'veltrogrid_employees.json');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    // MAIN REFRESH DISPATCHER
+    refresh() {
+        this.applyFilterAndSort();
+        this.renderPagination();
+        this.renderTableBody();
+    }
+}
+
+// Initialize on DOM Ready
+document.addEventListener('DOMContentLoaded', () => {
+    window.veltroGrid = new VeltroGridDemo();
+});
+</script>
+
+</body>
+</html>
