@@ -1,10 +1,15 @@
 ﻿@inherits VeltroBaseComponent
 
-<div class="dropdown">
-    <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside">
+<div class="dropdown @(IsOpen ? "show" : "")" style="@(IsOpen ? "position: relative; z-index: 1000;" : "position: relative;")">
+    <button class="btn btn-sm btn-outline-secondary dropdown-toggle @(IsOpen ? "show" : "")" 
+            type="button" 
+            @onclick="ToggleDropdown"
+            aria-expanded="@(IsOpen ? "true" : "false")">
         <i class="bi bi-layout-three-columns"></i> Columns
     </button>
-    <div class="dropdown-menu dropdown-menu-end p-2 veltro-col-menu shadow" id="columnVisibilityMenu">
+    <div class="dropdown-menu dropdown-menu-end p-2 veltro-col-menu shadow @(IsOpen ? "show" : "")" 
+         id="columnVisibilityMenu"
+         data-bs-popper="@(IsOpen ? "static" : null)">
         <h6 class="dropdown-header px-1">Visible Columns</h6>
         @if (ColumnsVisibilityDictionary.Keys != null && ColumnsVisibilityDictionary.Keys.Any())
         {
@@ -12,8 +17,13 @@
             {
                 var colId = $"colToggle_{prop.PropertyInfo.Name.ToLower()}";
                 var label = prop.PropertyInfo.Name;
+                var isChecked = ColumnsVisibilityDictionary.TryGetValue(prop, out var visible) ? visible : true;
                 <div class="form-check form-switch mb-1">
-                    <input class="form-check-input col-toggle-check" type="checkbox" id="@colId" checked>
+                    <input class="form-check-input col-toggle-check" 
+                           type="checkbox" 
+                           id="@colId" 
+                           checked="@isChecked"
+                           @onchange="async (e) => await OnColumnVisibilityChanged(prop, e)">
                     <label class="form-check-label small" for="@colId">@label</label>
                 </div>
             }
@@ -28,8 +38,37 @@
     </div>
 </div>
 
+@if (IsOpen)
+{
+    <div class="veltro-dropdown-backdrop" 
+         @onclick="CloseDropdown" 
+         style="position: fixed; inset: 0; z-index: 999; background: transparent;"></div>
+}
+
 @code {
 
-    
+    [Parameter]
+    public EventCallback VisibilityChanged { get; set; }
 
+        private bool IsOpen { get; set; }
+
+    private void ToggleDropdown()
+    {
+        IsOpen = !IsOpen;
+    }
+
+    private void CloseDropdown()
+    {
+        IsOpen = false;
+    }
+
+    private async Task OnColumnVisibilityChanged(ExtendedPropertyInfo prop, ChangeEventArgs e)
+    {
+        if (e.Value is bool val)
+        {
+            ColumnsVisibilityDictionary[prop] = val;
+        }
+
+        await VisibilityChanged.InvokeAsync();
+    }
 }

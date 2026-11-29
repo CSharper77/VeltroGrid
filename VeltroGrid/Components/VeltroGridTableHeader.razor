@@ -6,6 +6,11 @@
     <tr id="headerRow">
         @foreach (var prop in Properties)
         {
+            if (!ColumnsVisibilityDictionary[prop])
+            {
+                continue;
+            }
+
             var title = prop.GetAttribute<VeltroColumnBase>()?.HeaderTitle ?? prop.PropertyInfo.Name;
             var colName = prop.PropertyInfo.Name.ToLower();
             <th class="veltro-th" data-column="@colName" draggable="true" style="width: 170px; min-width: 130px;">

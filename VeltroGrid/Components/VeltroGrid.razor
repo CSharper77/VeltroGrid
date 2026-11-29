@@ -8,7 +8,7 @@
         <CascadingValue Value="@GridToolBarOptions">
             <CascadingValue Value="ColumnsVisibility">
                 <div class="veltro-grid-wrapper @GridRowDensity" id="@Id" @attributes="Attributes">
-                    <GridToolBar CurrentDensityChanged="OnCurrentDensityChanged" />
+                    <GridToolBar CurrentDensityChanged="OnCurrentDensityChanged" VisibilityChanged="VisibilityChangedHandler" />
                     <div class="veltro-grid-container" id="gridContainer">
                         <table class="veltro-table" id="mainGridTable">
                             <VeltroGridTableHeader TItem="TItem" Data="@Data" />
@@ -77,6 +77,11 @@
     private void InitializeColumnsVisibilityDictionary()
     {
         ColumnsVisibility = Properties.ToDictionary(prop => prop, prop => true);
+    }
+
+    private void VisibilityChangedHandler()
+    {
+        StateHasChanged();
     }
 
 }

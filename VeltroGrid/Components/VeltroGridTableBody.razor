@@ -10,6 +10,10 @@
             <tr class="veltro-tr">
                 @foreach (var prop in Properties)
                 {
+                    if (!ColumnsVisibilityDictionary[prop])
+                    {
+                        continue;
+                    }
                     var propertyType = Reflectify.GetUnderlyingNonNullableType(prop.PropertyInfo.PropertyType);
 
                     if(propertyType == typeof(string))
