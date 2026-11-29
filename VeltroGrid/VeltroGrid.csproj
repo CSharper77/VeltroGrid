@@ -6,9 +6,6 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
-  <ItemGroup>
-    <Content Include="Components\GridCells\TextCell.razor.css" />
-  </ItemGroup>
 
 
   <ItemGroup>

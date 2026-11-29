@@ -1,0 +1,212 @@
+/* ==========================================================================
+   VeltroGrid Component Styles
+   ========================================================================== */
+
+:root, .veltro-grid-wrapper {
+    --veltro-primary: #0d6efd;
+    --veltro-primary-rgb: 13, 110, 253;
+    --veltro-header-bg: #f8fafc;
+    --veltro-header-color: #334155;
+    --veltro-border-color: #e2e8f0;
+    --veltro-hover-bg: #f1f5f9;
+    --veltro-selected-bg: #e0f2fe;
+    --veltro-sticky-shadow-right: 4px 0 8px -2px rgba(0, 0, 0, 0.08);
+    --veltro-sticky-shadow-left: -4px 0 8px -2px rgba(0, 0, 0, 0.08);
+    --veltro-font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    --veltro-font-mono: 'JetBrains Mono', monospace;
+
+    /* Density Row Heights */
+    --veltro-row-height-dense: 34px;
+    --veltro-row-height-normal: 46px;
+    --veltro-row-height-relaxed: 58px;
+
+    /* Current active row height */
+    --veltro-current-row-height: var(--veltro-row-height-normal);
+    --veltro-cell-padding-y: 0.5rem;
+    --veltro-cell-padding-x: 0.75rem;
+    --veltro-font-size: 0.875rem;
+}
+
+[data-bs-theme="dark"] .veltro-grid-wrapper,
+.veltro-grid-wrapper[data-bs-theme="dark"] {
+    --veltro-header-bg: #1e293b;
+    --veltro-header-color: #cbd5e1;
+    --veltro-border-color: #334155;
+    --veltro-hover-bg: #1e293b;
+    --veltro-selected-bg: #0c4a6e;
+    --veltro-sticky-shadow-right: 4px 0 8px -2px rgba(0, 0, 0, 0.4);
+    --veltro-sticky-shadow-left: -4px 0 8px -2px rgba(0, 0, 0, 0.4);
+}
+
+/* --- VeltroGrid Container --- */
+.veltro-grid-wrapper {
+    background: var(--bs-body-bg, #ffffff);
+    border-radius: 0.75rem;
+    border: 1px solid var(--veltro-border-color, #e2e8f0);
+    box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+    font-family: var(--veltro-font-family);
+}
+
+/* Density Classes */
+.veltro-grid-wrapper.veltro-density-dense {
+    --veltro-current-row-height: var(--veltro-row-height-dense);
+    --veltro-cell-padding-y: 0.25rem;
+    --veltro-cell-padding-x: 0.5rem;
+    --veltro-font-size: 0.8125rem;
+}
+
+.veltro-grid-wrapper.veltro-density-normal {
+    --veltro-current-row-height: var(--veltro-row-height-normal);
+    --veltro-cell-padding-y: 0.5rem;
+    --veltro-cell-padding-x: 0.75rem;
+    --veltro-font-size: 0.875rem;
+}
+
+.veltro-grid-wrapper.veltro-density-relaxed {
+    --veltro-current-row-height: var(--veltro-row-height-relaxed);
+    --veltro-cell-padding-y: 0.75rem;
+    --veltro-cell-padding-x: 1rem;
+    --veltro-font-size: 0.9375rem;
+}
+
+/* Scroll Container */
+.veltro-grid-container {
+    position: relative;
+    max-height: 540px;
+    overflow-x: auto;
+    overflow-y: auto;
+    scroll-behavior: smooth;
+}
+
+/* Table Styling */
+.veltro-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: var(--veltro-font-size);
+    margin-bottom: 0;
+}
+
+/* --- Table Header --- */
+.veltro-thead {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.veltro-th {
+    background-color: var(--veltro-header-bg, #f8fafc);
+    color: var(--veltro-header-color, #334155);
+    font-weight: 600;
+    padding: var(--veltro-cell-padding-y, 0.5rem) var(--veltro-cell-padding-x, 0.75rem);
+    border-bottom: 2px solid var(--veltro-border-color, #e2e8f0);
+    border-right: 1px solid var(--veltro-border-color, #e2e8f0);
+    user-select: none;
+    position: relative;
+    white-space: nowrap;
+    transition: background-color 0.15s ease;
+}
+
+.veltro-th-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.veltro-th-title {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    cursor: pointer;
+    flex-grow: 1;
+}
+
+.veltro-sort-icon {
+    font-size: 0.8rem;
+    color: #94a3b8;
+    transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.veltro-sort-icon.active {
+    color: var(--veltro-primary, #0d6efd);
+    font-weight: bold;
+}
+
+.veltro-drag-handle {
+    cursor: grab;
+    color: #cbd5e1;
+    padding: 0 2px;
+}
+
+.veltro-drag-handle:active {
+    cursor: grabbing;
+}
+
+/* Column Resizer */
+.veltro-resizer {
+    position: absolute;
+    right: 0;
+    top: 0;
+    height: 100%;
+    width: 5px;
+    cursor: col-resize;
+    user-select: none;
+    touch-action: none;
+    z-index: 5;
+}
+
+.veltro-resizer:hover,
+.veltro-resizer.resizing {
+    background-color: var(--veltro-primary, #0d6efd);
+    width: 5px;
+}
+
+/* Drag & Drop Column Highlight */
+.veltro-th.drag-over-left {
+    border-left: 3px solid var(--veltro-primary, #0d6efd) !important;
+}
+
+.veltro-th.drag-over-right {
+    border-right: 3px solid var(--veltro-primary, #0d6efd) !important;
+}
+
+.veltro-th.dragging {
+    opacity: 0.4;
+    background: #e2e8f0;
+}
+
+/* --- Table Body & Cells --- */
+.veltro-td {
+    padding: var(--veltro-cell-padding-y, 0.5rem) var(--veltro-cell-padding-x, 0.75rem);
+    height: var(--veltro-current-row-height, 46px);
+    border-bottom: 1px solid var(--veltro-border-color, #e2e8f0);
+    border-right: 1px solid var(--veltro-border-color, #e2e8f0);
+    vertical-align: middle;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    background-color: var(--bs-body-bg, #ffffff);
+    color: inherit;
+    transition: background-color 0.15s ease;
+}
+
+.veltro-tr:hover .veltro-td {
+    background-color: var(--veltro-hover-bg, #f1f5f9);
+}
+
+.veltro-tr.selected .veltro-td {
+    background-color: var(--veltro-selected-bg, #e0f2fe);
+}
+
+/* Search Highlights */
+mark.veltro-highlight {
+    background-color: #fef08a;
+    color: #854d0e;
+    padding: 0 2px;
+    border-radius: 2px;
+}
