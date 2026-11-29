@@ -1,3 +1,4 @@
+@using VeltroGrid.Components.GridCells
 @inherits VeltroBaseComponent
 @typeparam TItem
 
@@ -9,9 +10,12 @@
             <tr class="veltro-tr">
                 @foreach (var prop in Properties)
                 {
-                    <td class="veltro-td" data-column="@prop.PropertyInfo.Name.ToLower()">
-                        @prop.PropertyInfo.GetValue(row)
-                    </td>
+                    var propertyType = Reflectify.GetUnderlyingNonNullableType(prop.PropertyInfo.PropertyType);
+
+                    if(propertyType == typeof(string))
+                    {
+                        <TextCell TItem=TItem Property="@prop" Context="@row" />
+                    }
                 }
             </tr>
         }
@@ -24,4 +28,6 @@
 
     [CascadingParameter]
     public List<ExtendedPropertyInfo> Properties { get; set; } = new();
+
+    public Reflectify.Reflectify Reflectify = new Reflectify.Reflectify(new Reflectify.Models.ReflectifyConfiguration());
 }

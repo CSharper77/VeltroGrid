@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Text;
 
-namespace VeltroGrid;
+namespace VeltroGrid.Components;
 
 public class VeltroBaseComponent : ComponentBase
 {
