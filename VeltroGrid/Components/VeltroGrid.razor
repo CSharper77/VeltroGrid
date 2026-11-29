@@ -29,7 +29,10 @@
 
     public string GridRowDensity { get; set; } = "veltro-density-normal";
 
-    protected override void OnInitialized()
+    [Parameter]
+    public string? Title { get; set; }
+
+        protected override void OnInitialized()
     {
         base.OnInitialized();
         InitializeGrid();
@@ -42,6 +45,8 @@
             .Where(w => w.GetAttribute<VeltroColumnBase>() != null)
             .OrderBy(o => o.GetAttribute<VeltroColumnBase>()?.Order)
             .ToList() ?? new();
+
+        GridToolBarOptions.Title = Title;
 
         GridRowDensity = GetDensityClass(GridToolBarOptions.RowDensity);
     }
