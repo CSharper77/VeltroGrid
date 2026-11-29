@@ -75,6 +75,107 @@
     --veltro-font-size: 0.9375rem;
 }
 
+/* --- Toolbar Area --- */
+.veltro-toolbar {
+    padding: 0.875rem 1.25rem;
+    border-bottom: 1px solid var(--veltro-border-color, #e2e8f0);
+    background: var(--bs-body-bg, #ffffff);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.veltro-search-box {
+    position: relative;
+    min-width: 260px;
+    max-width: 380px;
+}
+
+.veltro-search-box i.search-icon {
+    position: absolute;
+    left: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    pointer-events: none;
+}
+
+.veltro-search-box .form-control {
+    padding-left: 2.25rem;
+    padding-right: 2rem;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+}
+
+.veltro-search-box .clear-btn {
+    position: absolute;
+    right: 0.5rem;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    color: #94a3b8;
+    border: none;
+    background: transparent;
+    padding: 0;
+    display: flex;
+    align-items: center;
+}
+
+.veltro-search-box .clear-btn:hover {
+    color: #64748b;
+}
+
+/* Quick Filter Buttons */
+.quick-filter-btn {
+    font-size: 0.8125rem;
+    transition: all 0.15s ease;
+}
+
+/* Density Buttons */
+.density-btn {
+    font-size: 0.8125rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+/* Column Chooser Dropdown */
+.veltro-col-menu {
+    min-width: 220px;
+    font-size: 0.85rem;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+
+/* Group By Drop Zone */
+.veltro-group-zone {
+    padding: 0.5rem 1.25rem;
+    background: rgba(var(--veltro-primary-rgb, 13, 110, 253), 0.03);
+    border-bottom: 1px dashed var(--veltro-border-color, #e2e8f0);
+    font-size: 0.8125rem;
+    color: #64748b;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.veltro-group-badge {
+    background: #e2e8f0;
+    color: #334155;
+    padding: 0.2rem 0.5rem;
+    border-radius: 0.25rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-weight: 500;
+}
+
+[data-bs-theme="dark"] .veltro-group-badge {
+    background: #334155;
+    color: #cbd5e1;
+}
+
 /* Scroll Container */
 .veltro-grid-container {
     position: relative;

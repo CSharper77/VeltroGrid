@@ -1,27 +1,33 @@
-﻿<div class="veltro-toolbar">
+@inherits VeltroBaseComponent
+
+<div class="veltro-toolbar @CssClass" id="@Id" @attributes="Attributes">
     <!-- Left Side: Title & Search -->
     <div class="d-flex align-items-center gap-3 flex-wrap">
         <div class="fw-semibold text-secondary small">
-            <i class="bi bi-table me-1"></i> Employees Directory
+            <i class="bi bi-table me-1"></i> @Title
         </div>
                 
         <!-- Global Search Bar -->
         <div class="veltro-search-box">
             <i class="bi bi-search search-icon"></i>
-            <input type="text" id="globalSearchInput" class="form-control" placeholder="Search all columns...">
-            <button type="button" id="clearSearchBtn" class="clear-btn" title="Clear search">
-                <i class="bi bi-x-circle-fill"></i>
-            </button>
+            <input type="text" id="globalSearchInput" class="form-control" placeholder="@SearchPlaceholder" @bind="SearchTerm" @bind:event="oninput">
+            @if (!string.IsNullOrEmpty(SearchTerm))
+            {
+                <button type="button" id="clearSearchBtn" class="clear-btn" title="Clear search" @onclick="ClearSearch">
+                    <i class="bi bi-x-circle-fill"></i>
+                </button>
+            }
         </div>
 
         <!-- Quick Filter Chips -->
-        <div class="d-none d-lg-flex gap-1 align-items-center">
-            <span class="text-muted small me-1">Quick:</span>
-            <button class="btn btn-sm btn-outline-secondary py-0 px-2 quick-filter-btn" data-filter="all">All</button>
-            <button class="btn btn-sm btn-outline-secondary py-0 px-2 quick-filter-btn" data-filter="Engineering">Engineering</button>
-            <button class="btn btn-sm btn-outline-secondary py-0 px-2 quick-filter-btn" data-filter="Active">Active</button>
-            <button class="btn btn-sm btn-outline-secondary py-0 px-2 quick-filter-btn" data-filter="HighSalary">&gt; $100k</button>
-        </div>
+        @if (ShowQuickFilters)
+        {
+            <div class="d-none d-lg-flex gap-1 align-items-center">
+                <span class="text-muted small me-1">Quick:</span>
+                <button class="btn btn-sm btn-outline-secondary py-0 px-2 quick-filter-btn" data-filter="all">All</button>
+                <button class="btn btn-sm btn-outline-secondary py-0 px-2 quick-filter-btn" data-filter="Active">Active</button>
+            </div>
+        }
     </div>
 
     <!-- Right Side: Tools, Density, Columns, Export -->
@@ -29,13 +35,13 @@
                 
         <!-- Row Height / Density Switcher -->
         <div class="btn-group btn-group-sm" role="group" aria-label="Row Height">
-            <button type="button" class="btn btn-outline-secondary active density-btn" data-density="dense" title="Dense View (Compact)">
+            <button type="button" class="btn btn-outline-secondary density-btn @(CurrentDensity == "dense" ? "active" : "")" @onclick='() => ChangeDensity("dense")' title="Dense View (Compact)">
                 <i class="bi bi-distribute-vertical"></i> Dense
             </button>
-            <button type="button" class="btn btn-outline-secondary density-btn" data-density="normal" title="Normal View">
+            <button type="button" class="btn btn-outline-secondary density-btn @(CurrentDensity == "normal" ? "active" : "")" @onclick='() => ChangeDensity("normal")' title="Normal View">
                 <i class="bi bi-list"></i> Normal
             </button>
-            <button type="button" class="btn btn-outline-secondary density-btn" data-density="relaxed" title="Relaxed View (Comfortable)">
+            <button type="button" class="btn btn-outline-secondary density-btn @(CurrentDensity == "relaxed" ? "active" : "")" @onclick='() => ChangeDensity("relaxed")' title="Relaxed View (Comfortable)">
                 <i class="bi bi-view-stacked"></i> Relaxed
             </button>
         </div>
@@ -52,38 +58,25 @@
             </button>
             <div class="dropdown-menu dropdown-menu-end p-2 veltro-col-menu shadow" id="columnVisibilityMenu">
                 <h6 class="dropdown-header px-1">Visible Columns</h6>
-                <div class="form-check form-switch mb-1">
-                    <input class="form-check-input col-toggle-check" type="checkbox" data-col="id" id="colToggle_id" checked="">
-                    <label class="form-check-label small" for="colToggle_id">ID (Frozen)</label>
-                </div>
-                <div class="form-check form-switch mb-1">
-                    <input class="form-check-input col-toggle-check" type="checkbox" data-col="name" id="colToggle_name" checked="">
-                    <label class="form-check-label small" for="colToggle_name">Employee Name (Frozen)</label>
-                </div>
-                <div class="form-check form-switch mb-1">
-                    <input class="form-check-input col-toggle-check" type="checkbox" data-col="role" id="colToggle_role" checked="">
-                    <label class="form-check-label small" for="colToggle_role">Role</label>
-                </div>
-                <div class="form-check form-switch mb-1">
-                    <input class="form-check-input col-toggle-check" type="checkbox" data-col="dept" id="colToggle_dept" checked="">
-                    <label class="form-check-label small" for="colToggle_dept">Department</label>
-                </div>
-                <div class="form-check form-switch mb-1">
-                    <input class="form-check-input col-toggle-check" type="checkbox" data-col="status" id="colToggle_status" checked="">
-                    <label class="form-check-label small" for="colToggle_status">Status</label>
-                </div>
-                <div class="form-check form-switch mb-1">
-                    <input class="form-check-input col-toggle-check" type="checkbox" data-col="hiredate" id="colToggle_hiredate" checked="">
-                    <label class="form-check-label small" for="colToggle_hiredate">Hire Date</label>
-                </div>
-                <div class="form-check form-switch mb-1">
-                    <input class="form-check-input col-toggle-check" type="checkbox" data-col="salary" id="colToggle_salary" checked="">
-                    <label class="form-check-label small" for="colToggle_salary">Salary</label>
-                </div>
-                <div class="form-check form-switch mb-1">
-                    <input class="form-check-input col-toggle-check" type="checkbox" data-col="rating" id="colToggle_rating" checked="">
-                    <label class="form-check-label small" for="colToggle_rating">Rating</label>
-                </div>
+                @if (Properties != null && Properties.Any())
+                {
+                    @foreach (var prop in Properties)
+                    {
+                        var colId = $"colToggle_{prop.PropertyInfo.Name.ToLower()}";
+                        var label = prop.PropertyInfo.Name;
+                        <div class="form-check form-switch mb-1">
+                            <input class="form-check-input col-toggle-check" type="checkbox" id="@colId" checked>
+                            <label class="form-check-label small" for="@colId">@label</label>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="form-check form-switch mb-1">
+                        <input class="form-check-input col-toggle-check" type="checkbox" id="colToggle_default" checked>
+                        <label class="form-check-label small" for="colToggle_default">Default</label>
+                    </div>
+                }
             </div>
         </div>
 
@@ -106,3 +99,41 @@
         </button>
     </div>
 </div>
+
+@code {
+    [Parameter]
+    public string Title { get; set; } = "Directory";
+
+    [Parameter]
+    public string SearchPlaceholder { get; set; } = "Search all columns...";
+
+    [Parameter]
+    public string? SearchTerm { get; set; }
+
+    [Parameter]
+    public EventCallback<string?> SearchTermChanged { get; set; }
+
+    [Parameter]
+    public bool ShowQuickFilters { get; set; } = true;
+
+    [Parameter]
+    public string CurrentDensity { get; set; } = "normal";
+
+    [Parameter]
+    public EventCallback<string> CurrentDensityChanged { get; set; }
+
+    [CascadingParameter]
+    public List<ExtendedPropertyInfo>? Properties { get; set; }
+
+    private async Task ClearSearch()
+    {
+        SearchTerm = string.Empty;
+        await SearchTermChanged.InvokeAsync(SearchTerm);
+    }
+
+    private async Task ChangeDensity(string density)
+    {
+        CurrentDensity = density;
+        await CurrentDensityChanged.InvokeAsync(density);
+    }
+}

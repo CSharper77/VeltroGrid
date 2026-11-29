@@ -5,10 +5,8 @@
 
 <CascadingValue Value="@Properties" IsFixed="true">
     <CascadingValue Value="@Data" IsFixed="true">
-        <GridToolBar>
-
-        </GridToolBar>
         <div class="veltro-grid-wrapper veltro-density-normal @CssClass" id="@Id" @attributes="Attributes">
+            <GridToolBar />
             <div class="veltro-grid-container" id="gridContainer">
                 <table class="veltro-table" id="mainGridTable">
                     <VeltroGridTableHeader @key="@Data" TItem="TItem" Data="@Data" />
