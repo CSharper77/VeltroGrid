@@ -38,8 +38,7 @@
 
     private void InitializeGrid()
     {
-        var reflectify = new Reflectify.Reflectify(new Reflectify.Models.ReflectifyConfiguration()); //TODO: we have to use depenedency injection to get the configuration from the DI container as singlton
-        Properties = reflectify.GetProperties(typeof(TItem))?
+        Properties = Reflectify.GetProperties(typeof(TItem))?
             .Where(w => w.GetAttribute<VeltroColumnBase>() != null)
             .OrderBy(o => o.GetAttribute<VeltroColumnBase>()?.Order)
             .ToList() ?? new();

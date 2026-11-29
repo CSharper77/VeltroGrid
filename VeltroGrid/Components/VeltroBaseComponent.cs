@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Components;
+using Reflectify;
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -24,6 +25,9 @@ public class VeltroBaseComponent : ComponentBase
 
     [CascadingParameter]
     public GridToolBarOptions GridToolBarOptions { get; set; } = new()!;
+
+    [Inject]
+    public IReflectify Reflectify { get; set; } = default!;
 
     protected override void OnParametersSet()
     {
