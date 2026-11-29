@@ -5,15 +5,18 @@
 
 <CascadingValue Value="@Properties" IsFixed="true">
     <CascadingValue Value="@Data" IsFixed="true">
-        <div class="veltro-grid-wrapper veltro-density-normal @CssClass" id="@Id" @attributes="Attributes">
-            <GridToolBar />
-            <div class="veltro-grid-container" id="gridContainer">
-                <table class="veltro-table" id="mainGridTable">
-                    <VeltroGridTableHeader @key="@Data" TItem="TItem" Data="@Data" />
-                    <VeltroGridTableBody @key="@Data" TItem="TItem" Data="@Data" />
-                </table>
+        <CascadingValue Value="@GridToolBarOptions">
+            <div class="veltro-grid-wrapper veltro-density-normal @CssClass" id="@Id" @attributes="Attributes">
+                <GridToolBar />
+                <div class="veltro-grid-container" id="gridContainer">
+                    <table class="veltro-table" id="mainGridTable">
+                        <VeltroGridTableHeader @key="@Data" TItem="TItem" Data="@Data" />
+                        <VeltroGridTableBody @key="@Data" TItem="TItem" Data="@Data" />
+                    </table>
+                </div>
             </div>
-        </div>
+        </CascadingValue>
+        
     </CascadingValue>
 </CascadingValue>
 
@@ -23,6 +26,8 @@
     public List<TItem> Data { get; set; } = new();
 
     public List<ExtendedPropertyInfo> Properties { get; set; } = new();
+
+    private GridToolBarOptions GridToolBarOptions { get; set; } = new();
 
     protected override void OnInitialized()
     {
@@ -37,5 +42,7 @@
             .Where(w => w.GetAttribute<VeltroColumnBase>() != null)
             .OrderBy(o => o.GetAttribute<VeltroColumnBase>()?.Order)
             .ToList() ?? new();
+
+
     }
 }

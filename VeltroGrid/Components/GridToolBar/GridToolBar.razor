@@ -4,14 +4,14 @@
     <!-- Left Side: Title & Search -->
     <div class="d-flex align-items-center gap-3 flex-wrap">
         <div class="fw-semibold text-secondary small">
-            <i class="bi bi-table me-1"></i> @Title
+            <i class="bi bi-table me-1"></i> @GridToolBarOptions.Title
         </div>
                 
         <!-- Global Search Bar -->
         <div class="veltro-search-box">
             <i class="bi bi-search search-icon"></i>
-            <input type="text" id="globalSearchInput" class="form-control" placeholder="@SearchPlaceholder" @bind="SearchTerm" @bind:event="oninput">
-            @if (!string.IsNullOrEmpty(SearchTerm))
+            <input type="text" id="globalSearchInput" class="form-control" placeholder="@GridToolBarOptions.GlobalSearchPlaceholder" @bind="GridToolBarOptions.SearchTerm" @bind:event="oninput">
+            @if (!string.IsNullOrEmpty(GridToolBarOptions.SearchTerm))
             {
                 <button type="button" id="clearSearchBtn" class="clear-btn" title="Clear search" @onclick="ClearSearch">
                     <i class="bi bi-x-circle-fill"></i>
@@ -20,7 +20,7 @@
         </div>
 
         <!-- Quick Filter Chips -->
-        @if (ShowQuickFilters)
+        @if (GridToolBarOptions.ShowQuickFilters)
         {
             <div class="d-none d-lg-flex gap-1 align-items-center">
                 <span class="text-muted small me-1">Quick:</span>
@@ -35,13 +35,13 @@
                 
         <!-- Row Height / Density Switcher -->
         <div class="btn-group btn-group-sm" role="group" aria-label="Row Height">
-            <button type="button" class="btn btn-outline-secondary density-btn @(CurrentDensity == "dense" ? "active" : "")" @onclick='() => ChangeDensity("dense")' title="Dense View (Compact)">
+            <button type="button" class="btn btn-outline-secondary density-btn @(GridToolBarOptions.RowDensity == GridToolBarOptions.Density.Dense ? "active" : "")" @onclick='() => ChangeDensity(GridToolBarOptions.Density.Dense)' title="Dense View (Compact)">
                 <i class="bi bi-distribute-vertical"></i> Dense
             </button>
-            <button type="button" class="btn btn-outline-secondary density-btn @(CurrentDensity == "normal" ? "active" : "")" @onclick='() => ChangeDensity("normal")' title="Normal View">
+            <button type="button" class="btn btn-outline-secondary density-btn @(GridToolBarOptions.RowDensity == GridToolBarOptions.Density.Normal ? "active" : "")" @onclick='() => ChangeDensity(GridToolBarOptions.Density.Normal)' title="Normal View">
                 <i class="bi bi-list"></i> Normal
             </button>
-            <button type="button" class="btn btn-outline-secondary density-btn @(CurrentDensity == "relaxed" ? "active" : "")" @onclick='() => ChangeDensity("relaxed")' title="Relaxed View (Comfortable)">
+            <button type="button" class="btn btn-outline-secondary density-btn @(GridToolBarOptions.RowDensity == GridToolBarOptions.Density.Relaxed ? "active" : "")" @onclick='() => ChangeDensity(GridToolBarOptions.Density.Relaxed)' title="Relaxed View (Comfortable)">
                 <i class="bi bi-view-stacked"></i> Relaxed
             </button>
         </div>
@@ -101,39 +101,27 @@
 </div>
 
 @code {
-    [Parameter]
-    public string Title { get; set; } = "Directory";
-
-    [Parameter]
-    public string SearchPlaceholder { get; set; } = "Search all columns...";
-
-    [Parameter]
-    public string? SearchTerm { get; set; }
 
     [Parameter]
     public EventCallback<string?> SearchTermChanged { get; set; }
 
-    [Parameter]
-    public bool ShowQuickFilters { get; set; } = true;
 
+    
     [Parameter]
-    public string CurrentDensity { get; set; } = "normal";
-
-    [Parameter]
-    public EventCallback<string> CurrentDensityChanged { get; set; }
+    public EventCallback<GridToolBarOptions.Density> CurrentDensityChanged { get; set; }
 
     [CascadingParameter]
     public List<ExtendedPropertyInfo>? Properties { get; set; }
 
     private async Task ClearSearch()
     {
-        SearchTerm = string.Empty;
-        await SearchTermChanged.InvokeAsync(SearchTerm);
+       GridToolBarOptions.SearchTerm = string.Empty;
+        await SearchTermChanged.InvokeAsync(GridToolBarOptions.SearchTerm);
     }
 
-    private async Task ChangeDensity(string density)
+    private async Task ChangeDensity(GridToolBarOptions.Density density)
     {
-        CurrentDensity = density;
+        GridToolBarOptions.RowDensity = density;
         await CurrentDensityChanged.InvokeAsync(density);
     }
 }
