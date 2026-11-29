@@ -6,15 +6,18 @@
 <CascadingValue Value="@Properties" IsFixed="true">
     <CascadingValue Value="@Data" IsFixed="true">
         <CascadingValue Value="@GridToolBarOptions">
-            <div class="veltro-grid-wrapper @GridRowDensity" id="@Id" @attributes="Attributes">
-                <GridToolBar CurrentDensityChanged="OnCurrentDensityChanged" />
-                <div class="veltro-grid-container" id="gridContainer">
-                    <table class="veltro-table" id="mainGridTable">
-                        <VeltroGridTableHeader TItem="TItem" Data="@Data" />
-                        <VeltroGridTableBody TItem="TItem" Data="@Data" />
-                    </table>
+            <CascadingValue Value="ColumnsVisibility">
+                <div class="veltro-grid-wrapper @GridRowDensity" id="@Id" @attributes="Attributes">
+                    <GridToolBar CurrentDensityChanged="OnCurrentDensityChanged" />
+                    <div class="veltro-grid-container" id="gridContainer">
+                        <table class="veltro-table" id="mainGridTable">
+                            <VeltroGridTableHeader TItem="TItem" Data="@Data" />
+                            <VeltroGridTableBody TItem="TItem" Data="@Data" />
+                        </table>
+                    </div>
                 </div>
-            </div>
+            </CascadingValue>
+            
         </CascadingValue>
         
     </CascadingValue>
@@ -27,16 +30,19 @@
 
     public List<ExtendedPropertyInfo> Properties { get; set; } = new();
 
+    public Dictionary<ExtendedPropertyInfo, bool> ColumnsVisibility { get; set; } = new();
+
+
     public string GridRowDensity { get; set; } = "veltro-density-normal";
 
     [Parameter]
     public string? Title { get; set; }
 
-        protected override void OnInitialized()
+    protected override void OnInitialized()
     {
         base.OnInitialized();
         InitializeGrid();
-        
+
     }
 
     private void InitializeGrid()
@@ -49,6 +55,8 @@
         GridToolBarOptions.Title = Title;
 
         GridRowDensity = GetDensityClass(GridToolBarOptions.RowDensity);
+
+        InitializeColumnsVisibilityDictionary();
     }
 
     private async Task OnCurrentDensityChanged(GridToolBarOptions.Density density)
@@ -64,4 +72,11 @@
         GridToolBarOptions.Density.Relaxed => "veltro-density-relaxed",
         _ => "veltro-density-normal"
     };
+
+
+    private void InitializeColumnsVisibilityDictionary()
+    {
+        ColumnsVisibility = Properties.ToDictionary(prop => prop, prop => true);
+    }
+
 }

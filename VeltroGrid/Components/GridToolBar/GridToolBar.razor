@@ -52,33 +52,7 @@
         </button>
 
         <!-- Column Chooser Dropdown -->
-        <div class="dropdown">
-            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside">
-                <i class="bi bi-layout-three-columns"></i> Columns
-            </button>
-            <div class="dropdown-menu dropdown-menu-end p-2 veltro-col-menu shadow" id="columnVisibilityMenu">
-                <h6 class="dropdown-header px-1">Visible Columns</h6>
-                @if (Properties != null && Properties.Any())
-                {
-                    @foreach (var prop in Properties)
-                    {
-                        var colId = $"colToggle_{prop.PropertyInfo.Name.ToLower()}";
-                        var label = prop.PropertyInfo.Name;
-                        <div class="form-check form-switch mb-1">
-                            <input class="form-check-input col-toggle-check" type="checkbox" id="@colId" checked>
-                            <label class="form-check-label small" for="@colId">@label</label>
-                        </div>
-                    }
-                }
-                else
-                {
-                    <div class="form-check form-switch mb-1">
-                        <input class="form-check-input col-toggle-check" type="checkbox" id="colToggle_default" checked>
-                        <label class="form-check-label small" for="colToggle_default">Default</label>
-                    </div>
-                }
-            </div>
-        </div>
+        <ColumnsVisibility />
 
         <!-- Export Menu -->
         <div class="dropdown">

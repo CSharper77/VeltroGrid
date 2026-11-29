@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Components;
 using Reflectify;
+using Reflectify.Models;
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -29,6 +30,9 @@ public class VeltroBaseComponent : ComponentBase
 
     [Inject]
     public IReflectify Reflectify { get; set; } = default!;
+
+    [CascadingParameter]
+    public Dictionary<ExtendedPropertyInfo, bool> ColumnsVisibilityDictionary { get; set; } = new();
 
     protected override void OnParametersSet()
     {
