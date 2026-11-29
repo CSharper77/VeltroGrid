@@ -2,6 +2,18 @@
 
 <tbody id="gridBody">
     <!-- Rows populated by JS/Blazor -->
+    @foreach(var row in Data)
+    {
+        <tr class="veltro-tr">
+            @foreach (var prop in Properties)
+            {
+                <td class="veltro-td" data-column="@prop.PropertyInfo.Name">
+                    @prop.PropertyInfo.GetValue(row)
+                </td>
+            }
+            
+        </tr>
+    }
 </tbody>
 
 @code {

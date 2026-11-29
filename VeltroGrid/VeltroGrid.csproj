@@ -16,4 +16,8 @@
     <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.15" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\VeltroGrid.Core\VeltroGrid.Core.csproj" />
+  </ItemGroup>
+
 </Project>

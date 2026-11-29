@@ -8,6 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\VeltroGrid.Core\VeltroGrid.Core.csproj" />
     <ProjectReference Include="..\VeltroGrid\VeltroGrid.csproj" />
   </ItemGroup>
 

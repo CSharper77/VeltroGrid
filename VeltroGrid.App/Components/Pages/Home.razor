@@ -1,4 +1,5 @@
 ﻿@page "/"
+@using VeltroGrid.Core.Attributes
 
 <PageTitle>Home</PageTitle>
 
@@ -24,11 +25,15 @@ Welcome to your new app.
     }
     public class MyModel
     {
-
+        [VeltroTextColumn(HeaderTitle = "Age", Order =3)]
         public int Age { get; set; }
 
-        public string FirstName { get; set; }
+        [VeltroTextColumn(HeaderTitle = "First Name", Order = 1)]
+        public string? FirstName { get; set; }
 
-        public string LastName { get; set; }
+        [VeltroTextColumn(HeaderTitle = "Last Name", Order = 2)]
+        public string? LastName { get; set; }
+
+        public string? DoNotRender { get; set; }
     }
 }

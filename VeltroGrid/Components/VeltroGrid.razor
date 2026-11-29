@@ -1,3 +1,4 @@
+@using VeltroGrid.Core.Attributes
 
 @* @namespace VeltroGrid.Components *@
 @inherits VeltroBaseComponent
@@ -5,7 +6,7 @@
 <CascadingValue Value="@Properties" IsFixed="true">
     <CascadingValue Value="@Data" IsFixed="true">
         
-        <div class="@CssClass" id="@Id" @attributes="Attributes">
+        <div class="veltro-table @CssClass" id="@Id" @attributes="Attributes">
             Grid
             <table class="veltro-table" id="mainGridTable">
                 <VeltroGridTableHeader @key="@Data" TItem="TItem" Data="@Data" />
@@ -23,19 +24,20 @@
 @code {
 
     [Parameter, EditorRequired]
-    public List<TItem> Data { get; set; }
+    public List<TItem> Data { get; set; } = new();
 
     public List<ExtendedPropertyInfo> Properties { get; set; } = new();
 
-    protected override Task OnInitializedAsync()
+    protected override void OnInitialized()
     {
+        base.OnInitialized();
         InitializeGrid();
-        return base.OnInitializedAsync();
     }
 
     private void InitializeGrid()
     {
         var reflectify = new Reflectify.Reflectify(new Reflectify.Models.ReflectifyConfiguration()); //TODO: we have to use depenedency injection to get the configuration from the DI container as singlton
-        var Properties = reflectify.GetProperties(typeof(TItem));
+        Properties = reflectify.GetProperties(typeof(TItem))?.Where(w => w.GetAttribute<VeltroColumnBase>() != null).OrderBy(o => o.GetAttribute<VeltroColumnBase>()?.Order).ToList() ?? new();
+        
     }
 }
