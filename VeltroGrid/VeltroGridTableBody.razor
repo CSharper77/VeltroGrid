@@ -1,0 +1,27 @@
+@inherits VeltroBaseComponent
+@typeparam TItem
+
+<tbody class="@CssClass" id="@Id" @attributes="Attributes">
+    @if (Data != null && Data.Any())
+    {
+        @foreach (var row in Data)
+        {
+            <tr class="veltro-tr">
+                @foreach (var prop in Properties)
+                {
+                    <td class="veltro-td" data-column="@prop.PropertyInfo.Name.ToLower()">
+                        @prop.PropertyInfo.GetValue(row)
+                    </td>
+                }
+            </tr>
+        }
+    }
+</tbody>
+
+@code {
+    [Parameter, EditorRequired]
+    public List<TItem> Data { get; set; } = new();
+
+    [CascadingParameter]
+    public List<ExtendedPropertyInfo> Properties { get; set; } = new();
+}

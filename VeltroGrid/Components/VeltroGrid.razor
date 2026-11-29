@@ -1,25 +1,19 @@
 @using VeltroGrid.Core.Attributes
-
-@* @namespace VeltroGrid.Components *@
 @inherits VeltroBaseComponent
 @typeparam TItem
+
 <CascadingValue Value="@Properties" IsFixed="true">
     <CascadingValue Value="@Data" IsFixed="true">
-        
-        <div class="veltro-table @CssClass" id="@Id" @attributes="Attributes">
-            Grid
-            <table class="veltro-table" id="mainGridTable">
-                <VeltroGridTableHeader @key="@Data" TItem="TItem" Data="@Data" />
-
-                <VeltroGreadTableBody @key="@Data" TItem="TItem" Data="@Data" />
-
-       
-            </table>
+        <div class="veltro-grid-wrapper veltro-density-normal @CssClass" id="@Id" @attributes="Attributes">
+            <div class="veltro-grid-container" id="gridContainer">
+                <table class="veltro-table" id="mainGridTable">
+                    <VeltroGridTableHeader @key="@Data" TItem="TItem" Data="@Data" />
+                    <VeltroGridTableBody @key="@Data" TItem="TItem" Data="@Data" />
+                </table>
+            </div>
         </div>
     </CascadingValue>
-    
 </CascadingValue>
-
 
 @code {
 
@@ -37,7 +31,9 @@
     private void InitializeGrid()
     {
         var reflectify = new Reflectify.Reflectify(new Reflectify.Models.ReflectifyConfiguration()); //TODO: we have to use depenedency injection to get the configuration from the DI container as singlton
-        Properties = reflectify.GetProperties(typeof(TItem))?.Where(w => w.GetAttribute<VeltroColumnBase>() != null).OrderBy(o => o.GetAttribute<VeltroColumnBase>()?.Order).ToList() ?? new();
-        
+        Properties = reflectify.GetProperties(typeof(TItem))?
+            .Where(w => w.GetAttribute<VeltroColumnBase>() != null)
+            .OrderBy(o => o.GetAttribute<VeltroColumnBase>()?.Order)
+            .ToList() ?? new();
     }
 }
