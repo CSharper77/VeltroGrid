@@ -1,0 +1,11 @@
+@* @namespace VeltroGrid.Components *@
+@inherits VeltroBaseComponent
+
+<div class="veltro-grid-wrapper @CssClass" id="@Id" @attributes="Attributes">
+    @ChildContent
+</div>
+
+@code {
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}
