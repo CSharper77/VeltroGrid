@@ -1,0 +1,33 @@
+﻿@typeparam TItem
+
+<thead class="veltro-thead">
+    <tr id="headerRow">
+        @foreach (var prop in Properties)
+        {
+            <th class="veltro-th" data-column="role" draggable="true" style="width: 170px; min-width: 130px;">
+                <div class="veltro-th-content">
+                    <span class="veltro-drag-handle bi bi-grip-vertical"></span>
+                    <div class="veltro-th-title" @* onclick="veltroGrid.toggleSort('role')" *@>
+                        <span>@prop.PropertyInfo.Name</span>
+                        <i class="bi bi-arrow-down-up veltro-sort-icon" id="sort-icon-role"></i>
+                    </div>
+                </div>
+                <div class="veltro-resizer" @* onmousedown="veltroGrid.initResize(event, this)" *@></div>
+            </th>
+        }
+    </tr>
+    
+</thead>
+
+@code {
+    [Parameter, EditorRequired]
+    public List<TItem> Data { get; set; }
+
+    [CascadingParameter]
+    public List<ExtendedPropertyInfo> Properties { get; set; } = new();
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+    }
+}

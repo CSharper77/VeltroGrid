@@ -1,0 +1,13 @@
+﻿@typeparam TItem
+
+<tfoot>
+</tfoot>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public List<TItem> Data { get; set; }
+
+    [CascadingParameter]
+    public List<ExtendedPropertyInfo> Properties { get; set; } = new();
+}

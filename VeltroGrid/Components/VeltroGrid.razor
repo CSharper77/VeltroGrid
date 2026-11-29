@@ -1,11 +1,41 @@
+
 @* @namespace VeltroGrid.Components *@
 @inherits VeltroBaseComponent
+@typeparam TItem
+<CascadingValue Value="@Properties" IsFixed="true">
+    <CascadingValue Value="@Data" IsFixed="true">
+        
+        <div class="@CssClass" id="@Id" @attributes="Attributes">
+            Grid
+            <table class="veltro-table" id="mainGridTable">
+                <VeltroGridTableHeader @key="@Data" TItem="TItem" Data="@Data" />
 
-<div class="veltro-grid-wrapper @CssClass" id="@Id" @attributes="Attributes">
-    @ChildContent
-</div>
+                <VeltroGreadTableBody @key="@Data" TItem="TItem" Data="@Data" />
+
+       
+            </table>
+        </div>
+    </CascadingValue>
+    
+</CascadingValue>
+
 
 @code {
-    [Parameter]
-    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter, EditorRequired]
+    public List<TItem> Data { get; set; }
+
+    public List<ExtendedPropertyInfo> Properties { get; set; } = new();
+
+    protected override Task OnInitializedAsync()
+    {
+        InitializeGrid();
+        return base.OnInitializedAsync();
+    }
+
+    private void InitializeGrid()
+    {
+        var reflectify = new Reflectify.Reflectify(new Reflectify.Models.ReflectifyConfiguration()); //TODO: we have to use depenedency injection to get the configuration from the DI container as singlton
+        var Properties = reflectify.GetProperties(typeof(TItem));
+    }
 }

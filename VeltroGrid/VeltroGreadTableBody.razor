@@ -1,0 +1,14 @@
+﻿@typeparam TItem
+
+<tbody id="gridBody">
+    <!-- Rows populated by JS/Blazor -->
+</tbody>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public List<TItem> Data { get; set; }
+
+    [CascadingParameter]
+    public List<ExtendedPropertyInfo> Properties { get; set; } = new();
+}

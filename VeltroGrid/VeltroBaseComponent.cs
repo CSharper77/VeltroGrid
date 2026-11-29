@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Components;
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using System.Text;
 
 namespace VeltroGrid;
@@ -8,13 +9,12 @@ namespace VeltroGrid;
 public class VeltroBaseComponent : ComponentBase
 {
 
-    private const string ComponentNameKey = "ComponentName";
+    private const string ComponentNameKey = "Component-Name";
     [Parameter]
     public string Id { get; set; } = Guid.NewGuid().ToString();
 
     [Parameter]
     public string? CssClass { get; set; }
-
 
     [Parameter]
     public Dictionary<string, object?> Attributes { get; set; } = new();
@@ -26,16 +26,15 @@ public class VeltroBaseComponent : ComponentBase
     {
         base.OnParametersSet();
         
-        if(!Attributes.ContainsKey(ComponentNameKey))
-        {
-            if(string.IsNullOrWhiteSpace(ComponentName))
-                return;
+        var componentName = !string.IsNullOrWhiteSpace(ComponentName) ? ComponentName : GetType().Name;
 
-            Attributes.Add(ComponentNameKey, ComponentName);
+        if (!Attributes.ContainsKey(ComponentNameKey))
+        {
+            Attributes.Add(ComponentNameKey, componentName);
             return;
         }
     
-        Attributes[ComponentNameKey] = ComponentName;
+        Attributes[ComponentNameKey] = componentName;
 
     }
 }

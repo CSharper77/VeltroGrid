@@ -5,3 +5,30 @@
 <h1>Hello, world!</h1>
 
 Welcome to your new app.
+
+<VeltroGrid Data="@MyData">
+
+</VeltroGrid>
+
+@code{
+    public List<MyModel> MyData { get; set; } = new List<MyModel>
+    {
+        new MyModel { Age = 25, FirstName = "John", LastName = "Doe" },
+        new MyModel { Age = 30, FirstName = "Jane", LastName = "Smith" },
+        new MyModel { Age = 35, FirstName = "Bob", LastName = "Johnson" }
+    };
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+    }
+    public class MyModel
+    {
+
+        public int Age { get; set; }
+
+        public string FirstName { get; set; }
+
+        public string LastName { get; set; }
+    }
+}
