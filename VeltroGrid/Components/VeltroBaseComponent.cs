@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Text;
+using VeltroGrid.Models;
 
 namespace VeltroGrid.Components;
 
