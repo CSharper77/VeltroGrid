@@ -1,14 +1,5 @@
 ﻿@typeparam TItem
-
+@inherits CellBase<TItem>
 <td class="veltro-td" data-column="@Property.PropertyInfo.Name.ToLower()">
-    @Property.PropertyInfo.GetValue(Context)
+    @GetTextWithFormat(Context, Property)
 </td>
-
-@code {
-
-    [Parameter, EditorRequired]
-    public ExtendedPropertyInfo Property { get; set; }
-
-    [Parameter, EditorRequired]
-    public TItem? Context { get; set; }
-}

@@ -1,0 +1,6 @@
+﻿@typeparam TItem
+@inherits CellBase<TItem>
+<td class="veltro-td text-end" data-column="@Property.PropertyInfo.Name.ToLower()">
+    @GetTextWithFormat(Context, Property)
+</td>
+

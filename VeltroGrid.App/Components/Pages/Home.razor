@@ -25,7 +25,7 @@ Welcome to your new app.
     }
     public class MyModel
     {
-        [VeltroTextColumn(HeaderTitle = "Age", Order =3)]
+        [VeltroTextColumn(HeaderTitle = "Age", Order =3, Format = "${0:0.00}")]
         public int Age { get; set; }
 
         [VeltroTextColumn(HeaderTitle = "First Name", Order = 1)]

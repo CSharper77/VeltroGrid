@@ -16,6 +16,10 @@
                     {
                         <TextCell TItem=TItem Property="@prop" Context="@row" />
                     }
+                    else if (propertyType == typeof(int) || propertyType == typeof(double) || propertyType == typeof(float))
+                    {
+                        <NumericCell TItem=TItem Property="@prop" Context="@row" />
+                    }
                 }
             </tr>
         }

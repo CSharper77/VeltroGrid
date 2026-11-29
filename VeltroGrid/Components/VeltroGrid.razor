@@ -1,9 +1,13 @@
+@using VeltroGrid.Components.GridToolBar
 @using VeltroGrid.Core.Attributes
 @inherits VeltroBaseComponent
 @typeparam TItem
 
 <CascadingValue Value="@Properties" IsFixed="true">
     <CascadingValue Value="@Data" IsFixed="true">
+        <GridToolBar>
+
+        </GridToolBar>
         <div class="veltro-grid-wrapper veltro-density-normal @CssClass" id="@Id" @attributes="Attributes">
             <div class="veltro-grid-container" id="gridContainer">
                 <table class="veltro-table" id="mainGridTable">
