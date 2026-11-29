@@ -10,8 +10,8 @@
                 <GridToolBar CurrentDensityChanged="OnCurrentDensityChanged" />
                 <div class="veltro-grid-container" id="gridContainer">
                     <table class="veltro-table" id="mainGridTable">
-                        <VeltroGridTableHeader @key="@Data" TItem="TItem" Data="@Data" />
-                        <VeltroGridTableBody @key="@Data" TItem="TItem" Data="@Data" />
+                        <VeltroGridTableHeader TItem="TItem" Data="@Data" />
+                        <VeltroGridTableBody TItem="TItem" Data="@Data" />
                     </table>
                 </div>
             </div>
@@ -27,13 +27,13 @@
 
     public List<ExtendedPropertyInfo> Properties { get; set; } = new();
 
-    public string? GridRowDensity { get; set; }
+    public string GridRowDensity { get; set; } = "veltro-density-normal";
 
-
-        protected override void OnInitialized()
+    protected override void OnInitialized()
     {
         base.OnInitialized();
         InitializeGrid();
+        
     }
 
     private void InitializeGrid()
@@ -44,17 +44,20 @@
             .OrderBy(o => o.GetAttribute<VeltroColumnBase>()?.Order)
             .ToList() ?? new();
 
-        
+        GridRowDensity = GetDensityClass(GridToolBarOptions.RowDensity);
     }
 
     private async Task OnCurrentDensityChanged(GridToolBarOptions.Density density)
     {
-        GridRowDensity = density switch
-        {
-            GridToolBarOptions.Density.Normal => "veltro-density-normal",
-            GridToolBarOptions.Density.Dense => "veltro-density-dense",
-            GridToolBarOptions.Density.Relaxed => "veltro-density-relaxed",
-            _ => "veltro-density-normal"
-        };
+        GridRowDensity = GetDensityClass(density);
+        await Task.CompletedTask;
     }
+
+    private static string GetDensityClass(GridToolBarOptions.Density density) => density switch
+    {
+        GridToolBarOptions.Density.Normal => "veltro-density-normal",
+        GridToolBarOptions.Density.Dense => "veltro-density-dense",
+        GridToolBarOptions.Density.Relaxed => "veltro-density-relaxed",
+        _ => "veltro-density-normal"
+    };
 }
