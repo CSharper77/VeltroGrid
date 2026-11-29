@@ -23,7 +23,7 @@ public class VeltroBaseComponent : ComponentBase
     public string? ComponentName { get; set; }
 
     [CascadingParameter]
-    public GridToolBarOptions GridToolBarOptions { get; set; } = default!;
+    public GridToolBarOptions GridToolBarOptions { get; set; } = new()!;
 
     protected override void OnParametersSet()
     {

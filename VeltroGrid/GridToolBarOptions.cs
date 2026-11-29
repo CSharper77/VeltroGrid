@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.AspNetCore.Components;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -16,8 +17,6 @@ public class GridToolBarOptions
     public bool ShowQuickFilters { get; set; }
 
     public Density RowDensity { get; set; } = Density.Normal;
-
-    
 
     public enum Density
     {

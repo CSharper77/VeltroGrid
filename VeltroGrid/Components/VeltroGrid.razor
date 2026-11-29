@@ -6,8 +6,8 @@
 <CascadingValue Value="@Properties" IsFixed="true">
     <CascadingValue Value="@Data" IsFixed="true">
         <CascadingValue Value="@GridToolBarOptions">
-            <div class="veltro-grid-wrapper veltro-density-normal @CssClass" id="@Id" @attributes="Attributes">
-                <GridToolBar />
+            <div class="veltro-grid-wrapper @GridRowDensity" id="@Id" @attributes="Attributes">
+                <GridToolBar CurrentDensityChanged="OnCurrentDensityChanged" />
                 <div class="veltro-grid-container" id="gridContainer">
                     <table class="veltro-table" id="mainGridTable">
                         <VeltroGridTableHeader @key="@Data" TItem="TItem" Data="@Data" />
@@ -27,9 +27,10 @@
 
     public List<ExtendedPropertyInfo> Properties { get; set; } = new();
 
-    private GridToolBarOptions GridToolBarOptions { get; set; } = new();
+    public string? GridRowDensity { get; set; }
 
-    protected override void OnInitialized()
+
+        protected override void OnInitialized()
     {
         base.OnInitialized();
         InitializeGrid();
@@ -43,6 +44,17 @@
             .OrderBy(o => o.GetAttribute<VeltroColumnBase>()?.Order)
             .ToList() ?? new();
 
+        
+    }
 
+    private async Task OnCurrentDensityChanged(GridToolBarOptions.Density density)
+    {
+        GridRowDensity = density switch
+        {
+            GridToolBarOptions.Density.Normal => "veltro-density-normal",
+            GridToolBarOptions.Density.Dense => "veltro-density-dense",
+            GridToolBarOptions.Density.Relaxed => "veltro-density-relaxed",
+            _ => "veltro-density-normal"
+        };
     }
 }
