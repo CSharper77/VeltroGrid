@@ -49,11 +49,11 @@ Welcome to your new app.
         Employees = faker.Generate(500);
     }
 
-    private async Task LoadData(GridDataLoadArg<EmployeeModel> arg)
+    private async Task LoadData(GridDataLoadArg<EmployeeModel> args)
     {
         // Simulate data loading
         await Task.Delay(500);
-        arg.Data = Employees;
+        args.Data = Employees.Skip(args.Query.CurrentPage * args.Query.PageSize).Take(args.Query.PageSize).ToList();
     }
 
     public class EmployeeModel

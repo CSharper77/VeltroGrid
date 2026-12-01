@@ -36,8 +36,14 @@
 
 @code {
 
+    [Parameter]
+    public string? Title { get; set; }
+
     [Parameter, EditorRequired]
     public EventCallback<GridDataLoadArg<TItem>> OnDataLoad { get; set; }
+
+    [Parameter]
+    public int PageSize { get; set; } = 50;
 
     private List<TItem> Data { get; set; } = new();
 
@@ -48,9 +54,6 @@
     private string GridRowDensity { get; set; } = "veltro-density-normal";
 
     private bool IsLoading { get; set; } = true;
-
-    [Parameter]
-    public string? Title { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
@@ -71,12 +74,19 @@
         InitializeColumnsVisibilityDictionary();
 
         await LoadData();
-       
+
     }
 
     private async Task LoadData()
     {
-        var arg = new GridDataLoadArg<TItem>();
+        var arg = new GridDataLoadArg<TItem>()
+        {
+            Query = new GridQuery()
+            {
+                PageSize = PageSize
+            }
+        };
+
         await OnDataLoad.InvokeAsync(arg);
         IsLoading = false;
 
