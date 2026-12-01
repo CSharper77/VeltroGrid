@@ -54,6 +54,7 @@ Welcome to your new app.
         // Simulate data loading
         await Task.Delay(500);
         args.Data = Employees.Skip(args.Query.CurrentPage * args.Query.PageSize).Take(args.Query.PageSize).ToList();
+        args.DataCount = Employees.Count;
     }
 
     public class EmployeeModel
