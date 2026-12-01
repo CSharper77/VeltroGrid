@@ -7,7 +7,7 @@ using VeltroGrid.Core.Attributes;
 
 namespace VeltroGrid.Components.GridCells;
 
-public class CellBase<TItem> : ComponentBase
+public class CellBase<TItem> : VeltroBaseComponent
 {
     [Parameter, EditorRequired]
     public ExtendedPropertyInfo Property { get; set; }

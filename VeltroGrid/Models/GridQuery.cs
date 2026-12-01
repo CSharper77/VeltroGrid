@@ -9,6 +9,4 @@ public class GridQuery
     public int CurrentPage { get; set; }
 
     public object? LastFetchedRow { get; set; }
-
-    public GridPaginationMode PaginationMode { get; set; } = GridPaginationMode.Pager;
 }

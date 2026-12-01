@@ -40,12 +40,12 @@
                                         <VeltroGridTableBody @ref="_tableBodyRef"
                                                              TItem="TItem"
                                                              Data="@Data"
-                                                             ItemsProvider="@(_dataLoadArg.Query.PaginationMode == GridPaginationMode.InfiniteScroll ? ProvideVirtualItemsAsync : null)"
+                                                             ItemsProvider="@(PaginationMode == GridPaginationMode.InfiniteScroll ? ProvideVirtualItemsAsync : null)"
                                                              ItemSize="@CurrentRowHeight" />
                                     }
                                 </table>
                             </div>
-                            @if (_dataLoadArg.Query.PaginationMode == GridPaginationMode.Pager)
+                            @if (PaginationMode == GridPaginationMode.Pager)
                             {
                                 <GridPager DisplayedCount="@Data.Count" IsBusy="@StatusBarState.IsBusy" OnPageChanged="HandlePageChanged" />
                             }
@@ -98,18 +98,20 @@
 
     private bool _isInitialized;
 
+    private GridPaginationMode _activePaginationMode;
+
     private VeltroGridTableBody<TItem>? _tableBodyRef;
 
     private readonly SemaphoreSlim _loadLock = new(1, 1);
 
     protected override async Task OnInitializedAsync()
     {
+        _activePaginationMode = PaginationMode;
         _dataLoadArg = new GridDataLoadArg<TItem>
         {
             Query = new GridQuery
             {
                 PageSize = PageSize > 0 ? PageSize : 50,
-                PaginationMode = PaginationMode,
                 CurrentPage = 0,
                 LastFetchedRow = null
             }
@@ -127,19 +129,19 @@
             return;
 
         var requestedPageSize = PageSize > 0 ? PageSize : 50;
-        var modeChanged = PaginationMode != _dataLoadArg.Query.PaginationMode;
+        var modeChanged = PaginationMode != _activePaginationMode;
         var pageSizeChanged = requestedPageSize != _dataLoadArg.Query.PageSize;
 
         if (modeChanged || pageSizeChanged)
         {
-            _dataLoadArg.Query.PaginationMode = PaginationMode;
+            _activePaginationMode = PaginationMode;
             _dataLoadArg.Query.PageSize = requestedPageSize;
             _dataLoadArg.Query.CurrentPage = 0;
             _dataLoadArg.Query.LastFetchedRow = null;
 
             await LoadPageAsync(0, append: false);
 
-            if (_dataLoadArg.Query.PaginationMode == GridPaginationMode.InfiniteScroll && _tableBodyRef is not null)
+            if (PaginationMode == GridPaginationMode.InfiniteScroll && _tableBodyRef is not null)
             {
                 await _tableBodyRef.RefreshVirtualizeAsync();
             }
@@ -171,7 +173,7 @@
         {
             var loadingMessage = append
                 ? $"Loading more data (page {pageIndex + 1})..."
-                : _dataLoadArg.Query.PaginationMode == GridPaginationMode.Pager
+                : PaginationMode == GridPaginationMode.Pager
                     ? $"Loading page {pageIndex + 1}..."
                     : "Loading data...";
 

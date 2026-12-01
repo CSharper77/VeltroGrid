@@ -4,7 +4,7 @@
 @typeparam TItem
 
 <tbody class="@CssClass" id="@Id" @attributes="Attributes">
-    @if (DataLoadArg.Query.PaginationMode == GridPaginationMode.InfiniteScroll && ItemsProvider is not null)
+    @if (ItemsProvider is not null)
     {
         <Virtualize @ref="_virtualizeRef" 
                     TItem="TItem"
