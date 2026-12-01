@@ -1,4 +1,5 @@
-﻿@page "/"
+@page "/"
+@using Bogus
 @using VeltroGrid.Core.Attributes
 @using VeltroGrid.Models
 
@@ -8,40 +9,113 @@
 
 Welcome to your new app.
 
-<VeltroGrid Title="My Grid" TItem="MyModel" OnDataLoad="LoadData">
+<VeltroGrid Title="Employees Grid" TItem="EmployeeModel" OnDataLoad="LoadData">
 
 </VeltroGrid>
 
-@code{
-    public List<MyModel> MyData { get; set; } = new List<MyModel>
-    {
-        new MyModel { Age = 25, FirstName = "John", LastName = "Doe" },
-        new MyModel { Age = 30, FirstName = "Jane", LastName = "Smith" },
-        new MyModel { Age = 35, FirstName = "Bob", LastName = "Johnson" }
-    };
+@code {
+    public List<EmployeeModel> Employees { get; set; } = new();
 
     protected override void OnInitialized()
     {
         base.OnInitialized();
+
+        var departments = new[] { "Engineering", "Sales", "Marketing", "Finance", "Human Resources", "Operations", "Support", "Product" };
+        var statuses = new[] { "Active", "On Leave", "Remote", "Probation", "Inactive" };
+
+        var id = 1;
+        var faker = new Faker<EmployeeModel>()
+            .RuleFor(e => e.Id, _ => id++)
+            .RuleFor(e => e.FirstName, f => f.Name.FirstName())
+            .RuleFor(e => e.LastName, f => f.Name.LastName())
+            .RuleFor(e => e.Email, (f, e) => f.Internet.Email(e.FirstName, e.LastName))
+            .RuleFor(e => e.Phone, f => f.Phone.PhoneNumber("###-###-####"))
+            .RuleFor(e => e.Age, f => f.Random.Int(22, 65))
+            .RuleFor(e => e.Department, f => f.PickRandom(departments))
+            .RuleFor(e => e.JobTitle, f => f.Name.JobTitle())
+            .RuleFor(e => e.Status, f => f.PickRandom(statuses))
+            .RuleFor(e => e.Salary, f => Math.Round(f.Random.Double(45000, 185000), 2))
+            .RuleFor(e => e.Bonus, f => Math.Round(f.Random.Double(1000, 25000), 2))
+            .RuleFor(e => e.Rating, f => (float)Math.Round(f.Random.Float(1.0f, 5.0f), 1))
+            .RuleFor(e => e.YearsOfExperience, f => f.Random.Int(0, 35))
+            .RuleFor(e => e.HireDate, f => f.Date.Past(15).ToString("yyyy-MM-dd"))
+            .RuleFor(e => e.Country, f => f.Address.Country())
+            .RuleFor(e => e.City, f => f.Address.City())
+            .RuleFor(e => e.StreetAddress, f => f.Address.StreetAddress())
+            .RuleFor(e => e.ZipCode, f => f.Address.ZipCode())
+            .RuleFor(e => e.CompanyName, f => f.Company.CompanyName())
+            .RuleFor(e => e.Username, (f, e) => f.Internet.UserName(e.FirstName, e.LastName));
+
+        Employees = faker.Generate(500);
     }
 
-    private async Task LoadData(GridDataLoadArg<MyModel> arg)
+    private async Task LoadData(GridDataLoadArg<EmployeeModel> arg)
     {
         // Simulate data loading
         await Task.Delay(500);
-        arg.Data = MyData;
+        arg.Data = Employees;
     }
-    public class MyModel
-    {
-        [VeltroTextColumn(HeaderTitle = "Age", Order =3, Format = "${0:0.00}")]
-        public int Age { get; set; }
 
-        [VeltroTextColumn(HeaderTitle = "First Name", Order = 1)]
+    public class EmployeeModel
+    {
+        [VeltroTextColumn(HeaderTitle = "ID", Order = 1)]
+        public int Id { get; set; }
+
+        [VeltroTextColumn(HeaderTitle = "First Name", Order = 2)]
         public string? FirstName { get; set; }
 
-        [VeltroTextColumn(HeaderTitle = "Last Name", Order = 2)]
+        [VeltroTextColumn(HeaderTitle = "Last Name", Order = 3)]
         public string? LastName { get; set; }
 
-        public string? DoNotRender { get; set; }
+        [VeltroTextColumn(HeaderTitle = "Email", Order = 4)]
+        public string? Email { get; set; }
+
+        [VeltroTextColumn(HeaderTitle = "Phone", Order = 5)]
+        public string? Phone { get; set; }
+
+        [VeltroTextColumn(HeaderTitle = "Age", Order = 6)]
+        public int Age { get; set; }
+
+        [VeltroTextColumn(HeaderTitle = "Department", Order = 7)]
+        public string? Department { get; set; }
+
+        [VeltroTextColumn(HeaderTitle = "Job Title", Order = 8)]
+        public string? JobTitle { get; set; }
+
+        [VeltroTextColumn(HeaderTitle = "Status", Order = 9)]
+        public string? Status { get; set; }
+
+        [VeltroTextColumn(HeaderTitle = "Salary", Order = 10, Format = "${0}")]
+        public double Salary { get; set; }
+
+        [VeltroTextColumn(HeaderTitle = "Bonus", Order = 11, Format = "${0}")]
+        public double Bonus { get; set; }
+
+        [VeltroTextColumn(HeaderTitle = "Rating", Order = 12, Format = "{0} / 5")]
+        public float Rating { get; set; }
+
+        [VeltroTextColumn(HeaderTitle = "Experience", Order = 13, Format = "{0} yrs")]
+        public int YearsOfExperience { get; set; }
+
+        [VeltroTextColumn(HeaderTitle = "Hire Date", Order = 14)]
+        public string? HireDate { get; set; }
+
+        [VeltroTextColumn(HeaderTitle = "Country", Order = 15)]
+        public string? Country { get; set; }
+
+        [VeltroTextColumn(HeaderTitle = "City", Order = 16)]
+        public string? City { get; set; }
+
+        [VeltroTextColumn(HeaderTitle = "Street Address", Order = 17)]
+        public string? StreetAddress { get; set; }
+
+        [VeltroTextColumn(HeaderTitle = "Zip Code", Order = 18)]
+        public string? ZipCode { get; set; }
+
+        [VeltroTextColumn(HeaderTitle = "Company", Order = 19)]
+        public string? CompanyName { get; set; }
+
+        [VeltroTextColumn(HeaderTitle = "Username", Order = 20)]
+        public string? Username { get; set; }
     }
 }
