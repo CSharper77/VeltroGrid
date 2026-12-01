@@ -51,6 +51,10 @@
     overflow: hidden;
     position: relative;
     font-family: var(--veltro-font-family);
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    contain: inline-size;
 }
 
 /* Density Classes */
@@ -144,6 +148,8 @@
 /* Column Chooser Dropdown */
 .veltro-col-menu {
     min-width: 220px;
+    max-height: 320px;
+    overflow-y: auto;
     font-size: 0.85rem;
     box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
 }
@@ -179,10 +185,21 @@
 /* Scroll Container */
 .veltro-grid-container {
     position: relative;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     max-height: 540px;
     overflow-x: auto;
     overflow-y: auto;
     scroll-behavior: smooth;
+    scrollbar-width: auto;
+    scrollbar-color: #94a3b8 #f1f5f9;
+    scrollbar-gutter: stable;
+}
+
+[data-bs-theme="dark"] .veltro-grid-container,
+.veltro-grid-wrapper[data-bs-theme="dark"] .veltro-grid-container {
+    scrollbar-color: #475569 #1e293b;
 }
 
 /* Table Styling */
