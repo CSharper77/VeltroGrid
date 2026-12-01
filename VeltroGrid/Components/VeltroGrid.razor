@@ -10,54 +10,52 @@
 <CascadingValue Value="@Properties" IsFixed="true">
     <CascadingValue Value="@Data" IsFixed="true">
         <CascadingValue Value="@GridToolBarOptions">
-            <CascadingValue Value="ColumnsVisibility">
-                <div class="veltro-grid-wrapper @GridRowDensity" id="@Id" @attributes="Attributes">
-                    <GridToolBar CurrentDensityChanged="OnCurrentDensityChanged" VisibilityChanged="VisibilityChangedHandler" />
-                    <div class="veltro-progress-track @(StatusBarState.IsBusy ? "is-busy" : "")" aria-hidden="true">
-                        @if (StatusBarState.IsBusy)
-                        {
-                            <div class="veltro-progress-bar"></div>
-                        }
-                    </div>
-                    <div class="veltro-grid-container" id="gridContainer">
-                        <table class="veltro-table" id="mainGridTable">
-                            <VeltroGridTableHeader TItem="TItem" Data="@Data" />
-                            @if (IsLoading)
+            <CascadingValue Value="@ColumnsVisibility">
+                <CascadingValue Value="@_dataLoadArg">
+                    <CascadingValue TValue="GridDataLoadArg" Value="@_dataLoadArg">
+                        <div class="veltro-grid-wrapper @GridRowDensity" id="@Id" @attributes="Attributes">
+                            <GridToolBar CurrentDensityChanged="OnCurrentDensityChanged" VisibilityChanged="VisibilityChangedHandler" />
+                            <div class="veltro-progress-track @(StatusBarState.IsBusy ? "is-busy" : "")" aria-hidden="true">
+                                @if (StatusBarState.IsBusy)
+                                {
+                                    <div class="veltro-progress-bar"></div>
+                                }
+                            </div>
+                            <div class="veltro-grid-container" id="gridContainer">
+                                <table class="veltro-table" id="mainGridTable">
+                                    <VeltroGridTableHeader TItem="TItem" Data="@Data" />
+                                    @if (IsLoading)
+                                    {
+                                        <tbody>
+                                            <tr>
+                                                <td colspan="@Math.Max(1, Properties.Count)" class="veltro-loading-cell">
+                                                    <div class="veltro-loading-spinner"></div>
+                                                    <span>Loading...</span>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    }
+                                    else
+                                    {
+                                        <VeltroGridTableBody @ref="_tableBodyRef"
+                                                             TItem="TItem"
+                                                             Data="@Data"
+                                                             ItemsProvider="@(_dataLoadArg.Query.PaginationMode == GridPaginationMode.InfiniteScroll ? ProvideVirtualItemsAsync : null)"
+                                                             ItemSize="@CurrentRowHeight" />
+                                    }
+                                </table>
+                            </div>
+                            @if (_dataLoadArg.Query.PaginationMode == GridPaginationMode.Pager)
                             {
-                                <tbody>
-                                    <tr>
-                                        <td colspan="@Math.Max(1, Properties.Count)" class="veltro-loading-cell">
-                                            <div class="veltro-loading-spinner"></div>
-                                            <span>Loading...</span>
-                                        </td>
-                                    </tr>
-                                </tbody>
+                                <GridPager IsBusy="@StatusBarState.IsBusy" OnPageChanged="HandlePageChanged" />
                             }
-                            else
+                            @if (ShowStatusBar)
                             {
-                                <VeltroGridTableBody @ref="_tableBodyRef"
-                                                     TItem="TItem"
-                                                     Data="@Data"
-                                                     PaginationMode="@PaginationMode"
-                                                     ItemsProvider="@(PaginationMode == GridPaginationMode.InfiniteScroll ? ProvideVirtualItemsAsync : null)"
-                                                     ItemSize="@CurrentRowHeight" />
+                                <GridStatusBar Status="@StatusBarState" />
                             }
-                        </table>
-                    </div>
-                    @if (PaginationMode == GridPaginationMode.Pager)
-                    {
-                        <GridPager CurrentPage="@CurrentPage"
-                                   PageSize="@ActivePageSize"
-                                   TotalCount="@TotalDataCount"
-                                   DisplayedCount="@Data.Count"
-                                   IsBusy="@StatusBarState.IsBusy"
-                                   OnPageChanged="HandlePageChanged" />
-                    }
-                    @if (ShowStatusBar)
-                    {
-                        <GridStatusBar Status="@StatusBarState" />
-                    }
-                </div>
+                        </div>
+                    </CascadingValue>
+                </CascadingValue>
             </CascadingValue>
         </CascadingValue>
     </CascadingValue>
@@ -86,6 +84,8 @@
 
     private Dictionary<ExtendedPropertyInfo, bool> ColumnsVisibility { get; set; } = new();
 
+    private GridDataLoadArg<TItem> _dataLoadArg = new();
+
     private GridStatusBarState StatusBarState { get; set; } = new();
 
     private string GridRowDensity { get; set; } = "veltro-density-normal";
@@ -94,19 +94,7 @@
 
     private bool IsLoading { get; set; } = true;
 
-    private int CurrentPage { get; set; }
-
-    private int ActivePageSize { get; set; } = 50;
-
-    private int _lastBoundPageSize = 50;
-
-    private long TotalDataCount { get; set; }
-
-    private bool HasMoreData { get; set; } = true;
-
     private bool _isInitialized;
-
-    private GridPaginationMode _activePaginationMode;
 
     private VeltroGridTableBody<TItem>? _tableBodyRef;
 
@@ -114,9 +102,17 @@
 
     protected override async Task OnInitializedAsync()
     {
-        ActivePageSize = PageSize > 0 ? PageSize : 50;
-        _lastBoundPageSize = ActivePageSize;
-        _activePaginationMode = PaginationMode;
+        _dataLoadArg = new GridDataLoadArg<TItem>
+        {
+            Query = new GridQuery
+            {
+                PageSize = PageSize > 0 ? PageSize : 50,
+                PaginationMode = PaginationMode,
+                CurrentPage = 0,
+                LastFetchedRow = null
+            },
+            HasMoreData = true
+        };
 
         await InitializeGrid();
         _isInitialized = true;
@@ -129,24 +125,21 @@
         if (!_isInitialized)
             return;
 
-        var modeChanged = PaginationMode != _activePaginationMode;
-        var pageSizeParamChanged = PageSize > 0 && PageSize != _lastBoundPageSize;
+        var requestedPageSize = PageSize > 0 ? PageSize : 50;
+        var modeChanged = PaginationMode != _dataLoadArg.Query.PaginationMode;
+        var pageSizeChanged = requestedPageSize != _dataLoadArg.Query.PageSize;
 
-        if (modeChanged || pageSizeParamChanged)
+        if (modeChanged || pageSizeChanged)
         {
-            _activePaginationMode = PaginationMode;
+            _dataLoadArg.Query.PaginationMode = PaginationMode;
+            _dataLoadArg.Query.PageSize = requestedPageSize;
+            _dataLoadArg.Query.CurrentPage = 0;
+            _dataLoadArg.Query.LastFetchedRow = null;
+            _dataLoadArg.HasMoreData = true;
 
-            if (pageSizeParamChanged)
-            {
-                ActivePageSize = PageSize;
-                _lastBoundPageSize = PageSize;
-            }
-
-            CurrentPage = 0;
-            HasMoreData = true;
             await LoadPageAsync(0, append: false);
 
-            if (PaginationMode == GridPaginationMode.InfiniteScroll && _tableBodyRef is not null)
+            if (_dataLoadArg.Query.PaginationMode == GridPaginationMode.InfiniteScroll && _tableBodyRef is not null)
             {
                 await _tableBodyRef.RefreshVirtualizeAsync();
             }
@@ -178,44 +171,45 @@
         {
             var loadingMessage = append
                 ? $"Loading more data (page {pageIndex + 1})..."
-                : PaginationMode == GridPaginationMode.Pager
+                : _dataLoadArg.Query.PaginationMode == GridPaginationMode.Pager
                     ? $"Loading page {pageIndex + 1}..."
                     : "Loading data...";
 
             SetBusy(loadingMessage);
 
-            var arg = new GridDataLoadArg<TItem>()
-            {
-                Query = new GridQuery()
-                {
-                    CurrentPage = pageIndex,
-                    PageSize = ActivePageSize
-                }
-            };
+            _dataLoadArg.Query.CurrentPage = pageIndex;
+            _dataLoadArg.Query.LastFetchedRow = append && Data.Count > 0 ? Data[^1] : null;
+            _dataLoadArg.Data = new();
 
-            await OnDataLoad.InvokeAsync(arg);
+            await OnDataLoad.InvokeAsync(_dataLoadArg);
+
+            var fetchedBatch = _dataLoadArg.Data ?? new();
+            var loadedCount = fetchedBatch.Count;
 
             if (!append)
                 Data.Clear();
 
-            var loadedCount = arg.Data?.Count ?? 0;
-            if (arg.Data is not null && loadedCount > 0)
-                Data.AddRange(arg.Data);
+            if (loadedCount > 0)
+                Data.AddRange(fetchedBatch);
 
-            CurrentPage = pageIndex;
-            TotalDataCount = arg.DataCount > 0 ? arg.DataCount : Data.Count;
+            if (_dataLoadArg.DataCount <= 0)
+                _dataLoadArg.DataCount = Data.Count;
+
+            _dataLoadArg.LoadedRowCount = Data.Count;
+            _dataLoadArg.Query.LastFetchedRow = Data.Count > 0 ? Data[^1] : null;
+            _dataLoadArg.Data = Data;
 
             if (loadedCount == 0)
             {
-                HasMoreData = false;
+                _dataLoadArg.HasMoreData = false;
             }
-            else if (arg.DataCount > 0)
+            else if (_dataLoadArg.DataCount > 0)
             {
-                HasMoreData = Data.Count < arg.DataCount;
+                _dataLoadArg.HasMoreData = Data.Count < _dataLoadArg.DataCount;
             }
             else
             {
-                HasMoreData = loadedCount >= ActivePageSize;
+                _dataLoadArg.HasMoreData = loadedCount >= _dataLoadArg.Query.PageSize;
             }
 
             StatusBarState.LastUpdated = DateTime.Now;
@@ -224,6 +218,7 @@
         }
         catch (Exception ex)
         {
+            _dataLoadArg.Data = Data;
             SetStatus($"Error loading data: {ex.Message}", GridStatusSeverity.Error, isBusy: false);
             throw;
         }
@@ -236,12 +231,12 @@
 
     private async ValueTask<ItemsProviderResult<TItem>> ProvideVirtualItemsAsync(ItemsProviderRequest request)
     {
-        while (HasMoreData && (request.StartIndex + request.Count > Data.Count || Data.Count == 0))
+        while (_dataLoadArg.HasMoreData && (request.StartIndex + request.Count > Data.Count || Data.Count == 0))
         {
             if (request.CancellationToken.IsCancellationRequested)
                 break;
 
-            var nextPage = Data.Count == 0 ? 0 : CurrentPage + 1;
+            var nextPage = Data.Count == 0 ? 0 : _dataLoadArg.Query.CurrentPage + 1;
             var countBefore = Data.Count;
             await LoadPageAsync(nextPage, append: Data.Count > 0);
             if (Data.Count == countBefore)
@@ -249,7 +244,7 @@
         }
 
         var items = Data.Skip(request.StartIndex).Take(request.Count).ToList();
-        var totalItemCount = Data.Count + (HasMoreData ? 1 : 0);
+        var totalItemCount = Data.Count + (_dataLoadArg.HasMoreData ? 1 : 0);
         return new ItemsProviderResult<TItem>(items, totalItemCount);
     }
 
@@ -284,8 +279,6 @@
 
     private void UpdateStatusMetrics()
     {
-        StatusBarState.DisplayedRows = Data.Count;
-        StatusBarState.TotalRows = TotalDataCount > 0 ? TotalDataCount : Data.Count;
         StatusBarState.TotalColumns = Properties.Count;
         StatusBarState.VisibleColumns = ColumnsVisibility.Count(c => c.Value);
     }

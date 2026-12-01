@@ -10,8 +10,8 @@
         <!-- Global Search Bar -->
         <div class="veltro-search-box">
             <i class="bi bi-search search-icon"></i>
-            <input type="text" id="globalSearchInput" class="form-control" placeholder="@GridToolBarOptions.GlobalSearchPlaceholder" @bind="GridToolBarOptions.SearchTerm" @bind:event="oninput">
-            @if (!string.IsNullOrEmpty(GridToolBarOptions.SearchTerm))
+            <input type="text" id="globalSearchInput" class="form-control" placeholder="@GridToolBarOptions.GlobalSearchPlaceholder" @bind="DataLoadArg.Query.GlobalSearchTerm" @bind:event="oninput">
+            @if (!string.IsNullOrEmpty(DataLoadArg.Query.GlobalSearchTerm))
             {
                 <button type="button" id="clearSearchBtn" class="clear-btn" title="Clear search" @onclick="ClearSearch">
                     <i class="bi bi-x-circle-fill"></i>
@@ -85,13 +85,10 @@
     [Parameter]
     public EventCallback<GridToolBarOptions.Density> CurrentDensityChanged { get; set; }
 
-    [CascadingParameter]
-    public List<ExtendedPropertyInfo>? Properties { get; set; }
-
     private async Task ClearSearch()
     {
-       GridToolBarOptions.SearchTerm = string.Empty;
-        await SearchTermChanged.InvokeAsync(GridToolBarOptions.SearchTerm);
+        DataLoadArg.Query.GlobalSearchTerm = string.Empty;
+        await SearchTermChanged.InvokeAsync(DataLoadArg.Query.GlobalSearchTerm);
     }
 
     private async Task ChangeDensity(GridToolBarOptions.Density density)

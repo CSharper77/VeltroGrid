@@ -89,22 +89,18 @@
 
 @code {
     [Parameter]
-    public int CurrentPage { get; set; }
-
-    [Parameter]
-    public int PageSize { get; set; } = 50;
-
-    [Parameter]
-    public long TotalCount { get; set; }
-
-    [Parameter]
-    public int DisplayedCount { get; set; }
-
-    [Parameter]
     public bool IsBusy { get; set; }
 
     [Parameter]
     public EventCallback<int> OnPageChanged { get; set; }
+
+    private int CurrentPage => DataLoadArg.Query.CurrentPage;
+
+    private int PageSize => DataLoadArg.Query.PageSize;
+
+    private long TotalCount => DataLoadArg.DataCount;
+
+    private int DisplayedCount => DataLoadArg.LoadedRowCount;
 
     private int TotalPages => PageSize > 0 && TotalCount > 0
         ? (int)Math.Ceiling((double)TotalCount / PageSize)

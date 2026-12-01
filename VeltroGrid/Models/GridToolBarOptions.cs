@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -9,8 +9,6 @@ public class GridToolBarOptions
 {
     public string? Title { get; set; }
     public bool ShowGlobaleSearch { get; set; }
-
-    public string? SearchTerm { get; set; }
 
     public string? GlobalSearchPlaceholder { get; set; }
 

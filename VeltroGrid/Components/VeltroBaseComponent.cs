@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components;
 using Reflectify;
 using Reflectify.Models;
 using System;
@@ -33,6 +33,9 @@ public class VeltroBaseComponent : ComponentBase
 
     [CascadingParameter]
     public Dictionary<ExtendedPropertyInfo, bool> ColumnsVisibilityDictionary { get; set; } = new();
+
+    [CascadingParameter]
+    public GridDataLoadArg DataLoadArg { get; set; } = new();
 
     protected override void OnParametersSet()
     {
