@@ -1,3 +1,4 @@
+@using VeltroGrid.Components.GridStatusBar
 @using VeltroGrid.Components.GridToolBar
 @using VeltroGrid.Core.Attributes
 @inherits VeltroBaseComponent
@@ -9,28 +10,39 @@
             <CascadingValue Value="ColumnsVisibility">
                 <div class="veltro-grid-wrapper @GridRowDensity" id="@Id" @attributes="Attributes">
                     <GridToolBar CurrentDensityChanged="OnCurrentDensityChanged" VisibilityChanged="VisibilityChangedHandler" />
+                    <div class="veltro-progress-track @(StatusBarState.IsBusy ? "is-busy" : "")" aria-hidden="true">
+                        @if (StatusBarState.IsBusy)
+                        {
+                            <div class="veltro-progress-bar"></div>
+                        }
+                    </div>
                     <div class="veltro-grid-container" id="gridContainer">
                         <table class="veltro-table" id="mainGridTable">
                             <VeltroGridTableHeader TItem="TItem" Data="@Data" />
                             @if (IsLoading)
                             {
-                                <tr>
-                                    <td colspan="@Properties.Count" class="veltro-loading-cell">
-                                        <div class="veltro-loading-spinner"></div>
-                                        <span>Loading...</span>
-                                    </td>
-                                </tr>
-                               
-                            }else{
+                                <tbody>
+                                    <tr>
+                                        <td colspan="@Math.Max(1, Properties.Count)" class="veltro-loading-cell">
+                                            <div class="veltro-loading-spinner"></div>
+                                            <span>Loading...</span>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            }
+                            else
+                            {
                                 <VeltroGridTableBody TItem="TItem" Data="@Data" />
                             }
                         </table>
                     </div>
+                    @if (ShowStatusBar)
+                    {
+                        <GridStatusBar Status="@StatusBarState" />
+                    }
                 </div>
             </CascadingValue>
-            
         </CascadingValue>
-        
     </CascadingValue>
 </CascadingValue>
 
@@ -45,11 +57,18 @@
     [Parameter]
     public int PageSize { get; set; } = 50;
 
+    [Parameter]
+    public bool ShowStatusBar { get; set; } = true;
+
     private List<TItem> Data { get; set; } = new();
 
     private List<ExtendedPropertyInfo> Properties { get; set; } = new();
 
     private Dictionary<ExtendedPropertyInfo, bool> ColumnsVisibility { get; set; } = new();
+
+    private long TotalDataCount { get; set; }
+
+    private GridStatusBarState StatusBarState { get; set; } = new();
 
     private string GridRowDensity { get; set; } = "veltro-density-normal";
 
@@ -72,13 +91,15 @@
         GridRowDensity = GetDensityClass(GridToolBarOptions.RowDensity);
 
         InitializeColumnsVisibilityDictionary();
+        UpdateStatusMetrics();
 
         await LoadData();
-
     }
 
     private async Task LoadData()
     {
+        SetBusy("Loading data...");
+
         var arg = new GridDataLoadArg<TItem>()
         {
             Query = new GridQuery()
@@ -87,11 +108,60 @@
             }
         };
 
-        await OnDataLoad.InvokeAsync(arg);
-        IsLoading = false;
+        try
+        {
+            await OnDataLoad.InvokeAsync(arg);
+            Data.Clear();
 
-        if (arg.Data is not null)
-            Data.AddRange(arg.Data);
+            if (arg.Data is not null)
+                Data.AddRange(arg.Data);
+
+            TotalDataCount = arg.DataCount > 0 ? arg.DataCount : Data.Count;
+            StatusBarState.LastUpdated = DateTime.Now;
+            UpdateStatusMetrics();
+            SetReady("Ready");
+        }
+        catch (Exception ex)
+        {
+            SetStatus($"Error loading data: {ex.Message}", GridStatusSeverity.Error, isBusy: false);
+            throw;
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    public void SetBusy(string message, GridStatusSeverity severity = GridStatusSeverity.Info)
+    {
+        StatusBarState.IsBusy = true;
+        StatusBarState.Message = message;
+        StatusBarState.Severity = severity;
+        StateHasChanged();
+    }
+
+    public void SetStatus(string message, GridStatusSeverity severity = GridStatusSeverity.Default, bool isBusy = false)
+    {
+        StatusBarState.IsBusy = isBusy;
+        StatusBarState.Message = message;
+        StatusBarState.Severity = severity;
+        StateHasChanged();
+    }
+
+    public void SetReady(string message = "Ready")
+    {
+        StatusBarState.IsBusy = false;
+        StatusBarState.Message = message;
+        StatusBarState.Severity = GridStatusSeverity.Success;
+        StateHasChanged();
+    }
+
+    private void UpdateStatusMetrics()
+    {
+        StatusBarState.DisplayedRows = Data.Count;
+        StatusBarState.TotalRows = TotalDataCount > 0 ? TotalDataCount : Data.Count;
+        StatusBarState.TotalColumns = Properties.Count;
+        StatusBarState.VisibleColumns = ColumnsVisibility.Count(c => c.Value);
     }
 
     private async Task OnCurrentDensityChanged(GridToolBarOptions.Density density)
@@ -108,7 +178,6 @@
         _ => "veltro-density-normal"
     };
 
-
     private void InitializeColumnsVisibilityDictionary()
     {
         ColumnsVisibility = Properties.ToDictionary(prop => prop, prop => true);
@@ -116,6 +185,7 @@
 
     private void VisibilityChangedHandler()
     {
+        UpdateStatusMetrics();
         StateHasChanged();
     }
 

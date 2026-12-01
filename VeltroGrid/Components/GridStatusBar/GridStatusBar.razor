@@ -1,0 +1,77 @@
+@inherits VeltroBaseComponent
+
+<div class="veltro-statusbar @GetSeverityClass() @(Status.IsBusy ? "is-busy" : "") @CssClass"
+     id="@Id"
+     role="status"
+     aria-live="polite"
+     @attributes="Attributes">
+
+    <!-- Left Side: Live Status & Background Activity -->
+    <div class="veltro-statusbar-left">
+        @if (Status.IsBusy)
+        {
+            <span class="veltro-status-spinner" aria-hidden="true"></span>
+        }
+        else
+        {
+            <i class="@GetStatusIcon() veltro-status-icon" aria-hidden="true"></i>
+        }
+        <span class="veltro-status-message" title="@Status.Message">@Status.Message</span>
+    </div>
+
+    <!-- Right Side: Grid Metadata -->
+    <div class="veltro-statusbar-right">
+        <span class="veltro-status-item">
+            <i class="bi bi-list-ol" aria-hidden="true"></i>
+            @if (Status.TotalRows > Status.DisplayedRows && Status.DisplayedRows > 0)
+            {
+                <span>@Status.DisplayedRows / @Status.TotalRows rows</span>
+            }
+            else
+            {
+                <span>@Status.TotalRows @(Status.TotalRows == 1 ? "row" : "rows")</span>
+            }
+        </span>
+
+        @if (Status.TotalColumns > 0)
+        {
+            <span class="veltro-status-divider" aria-hidden="true"></span>
+            <span class="veltro-status-item">
+                <i class="bi bi-layout-three-columns" aria-hidden="true"></i>
+                <span>@Status.VisibleColumns / @Status.TotalColumns cols</span>
+            </span>
+        }
+
+        @if (Status.LastUpdated.HasValue)
+        {
+            <span class="veltro-status-divider d-none d-sm-inline-block" aria-hidden="true"></span>
+            <span class="veltro-status-item d-none d-sm-inline-flex">
+                <i class="bi bi-clock" aria-hidden="true"></i>
+                <span>Updated @Status.LastUpdated.Value.ToString("HH:mm:ss")</span>
+            </span>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public GridStatusBarState Status { get; set; } = new();
+
+    private string GetSeverityClass() => Status.Severity switch
+    {
+        GridStatusSeverity.Info => "veltro-status-info",
+        GridStatusSeverity.Success => "veltro-status-success",
+        GridStatusSeverity.Warning => "veltro-status-warning",
+        GridStatusSeverity.Error => "veltro-status-error",
+        _ => string.Empty
+    };
+
+    private string GetStatusIcon() => Status.Severity switch
+    {
+        GridStatusSeverity.Info => "bi bi-info-circle-fill",
+        GridStatusSeverity.Success => "bi bi-check-circle-fill",
+        GridStatusSeverity.Warning => "bi bi-exclamation-triangle-fill",
+        GridStatusSeverity.Error => "bi bi-x-circle-fill",
+        _ => "bi bi-circle-fill veltro-status-dot"
+    };
+}

@@ -330,3 +330,162 @@ mark.veltro-highlight {
     padding: 0 2px;
     border-radius: 2px;
 }
+
+/* --- Top Indeterminate Progress Bar --- */
+.veltro-progress-track {
+    position: relative;
+    width: 100%;
+    height: 2px;
+    background-color: transparent;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.veltro-progress-track.is-busy {
+    background-color: rgba(var(--veltro-primary-rgb, 13, 110, 253), 0.14);
+}
+
+.veltro-progress-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 35%;
+    background-color: var(--veltro-primary, #0d6efd);
+    border-radius: 2px;
+    animation: veltro-progress-indeterminate 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes veltro-progress-indeterminate {
+    0% {
+        transform: translateX(-100%);
+    }
+    100% {
+        transform: translateX(390%);
+    }
+}
+
+/* --- Loading State Cell --- */
+.veltro-loading-cell {
+    padding: 2rem 1rem;
+    text-align: center;
+    color: #64748b;
+    font-size: 0.875rem;
+}
+
+.veltro-loading-spinner {
+    display: inline-block;
+    width: 1rem;
+    height: 1rem;
+    margin-right: 0.5rem;
+    vertical-align: -0.15em;
+    border: 2px solid rgba(var(--veltro-primary-rgb, 13, 110, 253), 0.25);
+    border-top-color: var(--veltro-primary, #0d6efd);
+    border-radius: 50%;
+    animation: veltro-spin 0.75s linear infinite;
+}
+
+/* --- Bottom Status Bar --- */
+.veltro-statusbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 32px;
+    padding: 0.35rem 1.25rem;
+    background-color: var(--veltro-header-bg, #f8fafc);
+    border-top: 1px solid var(--veltro-border-color, #e2e8f0);
+    color: #64748b;
+    font-size: 0.78rem;
+    line-height: 1.2;
+    flex-shrink: 0;
+    user-select: none;
+}
+
+.veltro-statusbar-left,
+.veltro-statusbar-right {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+}
+
+.veltro-statusbar-left {
+    flex: 1 1 auto;
+}
+
+.veltro-statusbar-right {
+    flex-shrink: 0;
+    gap: 0.65rem;
+}
+
+.veltro-status-message {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 500;
+}
+
+.veltro-status-icon {
+    font-size: 0.8rem;
+    flex-shrink: 0;
+}
+
+.veltro-status-dot {
+    font-size: 0.5rem;
+    color: #94a3b8;
+}
+
+.veltro-status-spinner {
+    display: inline-block;
+    width: 0.8rem;
+    height: 0.8rem;
+    flex-shrink: 0;
+    border: 2px solid rgba(var(--veltro-primary-rgb, 13, 110, 253), 0.25);
+    border-top-color: var(--veltro-primary, #0d6efd);
+    border-radius: 50%;
+    animation: veltro-spin 0.75s linear infinite;
+}
+
+@keyframes veltro-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.veltro-statusbar.is-busy .veltro-status-message,
+.veltro-statusbar.veltro-status-info .veltro-status-icon {
+    color: var(--veltro-primary, #0d6efd);
+}
+
+.veltro-statusbar.veltro-status-success .veltro-status-icon {
+    color: #16a34a;
+}
+
+.veltro-statusbar.veltro-status-warning .veltro-status-icon,
+.veltro-statusbar.veltro-status-warning .veltro-status-message {
+    color: #d97706;
+}
+
+.veltro-statusbar.veltro-status-error .veltro-status-icon,
+.veltro-statusbar.veltro-status-error .veltro-status-message {
+    color: #dc2626;
+}
+
+.veltro-status-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    white-space: nowrap;
+}
+
+.veltro-status-divider {
+    width: 1px;
+    height: 12px;
+    background-color: var(--veltro-border-color, #e2e8f0);
+}
+
+[data-bs-theme="dark"] .veltro-statusbar,
+.veltro-grid-wrapper[data-bs-theme="dark"] .veltro-statusbar {
+    color: #94a3b8;
+}
