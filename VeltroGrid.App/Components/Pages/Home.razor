@@ -1,5 +1,6 @@
 ﻿@page "/"
 @using VeltroGrid.Core.Attributes
+@using VeltroGrid.Models
 
 <PageTitle>Home</PageTitle>
 
@@ -7,7 +8,7 @@
 
 Welcome to your new app.
 
-<VeltroGrid Data="@MyData" Title="My Grid">
+<VeltroGrid Title="My Grid" TItem="MyModel" OnDataLoad="LoadData">
 
 </VeltroGrid>
 
@@ -22,6 +23,13 @@ Welcome to your new app.
     protected override void OnInitialized()
     {
         base.OnInitialized();
+    }
+
+    private async Task LoadData(GridDataLoadArg<MyModel> arg)
+    {
+        // Simulate data loading
+        await Task.Delay(500);
+        arg.Data = MyData;
     }
     public class MyModel
     {

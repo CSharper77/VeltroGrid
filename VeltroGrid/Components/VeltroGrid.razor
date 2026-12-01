@@ -12,7 +12,18 @@
                     <div class="veltro-grid-container" id="gridContainer">
                         <table class="veltro-table" id="mainGridTable">
                             <VeltroGridTableHeader TItem="TItem" Data="@Data" />
-                            <VeltroGridTableBody TItem="TItem" Data="@Data" />
+                            @if (IsLoading)
+                            {
+                                <tr>
+                                    <td colspan="@Properties.Count" class="veltro-loading-cell">
+                                        <div class="veltro-loading-spinner"></div>
+                                        <span>Loading...</span>
+                                    </td>
+                                </tr>
+                               
+                            }else{
+                                <VeltroGridTableBody TItem="TItem" Data="@Data" />
+                            }
                         </table>
                     </div>
                 </div>
@@ -26,26 +37,27 @@
 @code {
 
     [Parameter, EditorRequired]
-    public List<TItem> Data { get; set; } = new();
+    public EventCallback<GridDataLoadArg<TItem>> OnDataLoad { get; set; }
 
-    public List<ExtendedPropertyInfo> Properties { get; set; } = new();
+    private List<TItem> Data { get; set; } = new();
 
-    public Dictionary<ExtendedPropertyInfo, bool> ColumnsVisibility { get; set; } = new();
+    private List<ExtendedPropertyInfo> Properties { get; set; } = new();
 
+    private Dictionary<ExtendedPropertyInfo, bool> ColumnsVisibility { get; set; } = new();
 
-    public string GridRowDensity { get; set; } = "veltro-density-normal";
+    private string GridRowDensity { get; set; } = "veltro-density-normal";
+
+    private bool IsLoading { get; set; } = true;
 
     [Parameter]
     public string? Title { get; set; }
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
-        base.OnInitialized();
-        InitializeGrid();
-
+        await InitializeGrid();
     }
 
-    private void InitializeGrid()
+    private async Task InitializeGrid()
     {
         Properties = Reflectify.GetProperties(typeof(TItem))?
             .Where(w => w.GetAttribute<VeltroColumnBase>() != null)
@@ -57,6 +69,19 @@
         GridRowDensity = GetDensityClass(GridToolBarOptions.RowDensity);
 
         InitializeColumnsVisibilityDictionary();
+
+        await LoadData();
+       
+    }
+
+    private async Task LoadData()
+    {
+        var arg = new GridDataLoadArg<TItem>();
+        await OnDataLoad.InvokeAsync(arg);
+        IsLoading = false;
+
+        if (arg.Data is not null)
+            Data.AddRange(arg.Data);
     }
 
     private async Task OnCurrentDensityChanged(GridToolBarOptions.Density density)
