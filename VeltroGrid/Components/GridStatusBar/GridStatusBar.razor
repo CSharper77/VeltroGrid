@@ -23,9 +23,9 @@
     <div class="veltro-statusbar-right">
         <span class="veltro-status-item">
             <i class="bi bi-list-ol" aria-hidden="true"></i>
-            @if (DataLoadArg.DataCount > DataLoadArg.LoadedRowCount && DataLoadArg.LoadedRowCount > 0)
+            @if (DataLoadArg.DataCount > Status.DisplayedRows && Status.DisplayedRows > 0)
             {
-                <span>@DataLoadArg.LoadedRowCount / @DataLoadArg.DataCount rows</span>
+                <span>@Status.DisplayedRows / @DataLoadArg.DataCount rows</span>
             }
             else
             {

@@ -47,7 +47,7 @@
                             </div>
                             @if (_dataLoadArg.Query.PaginationMode == GridPaginationMode.Pager)
                             {
-                                <GridPager IsBusy="@StatusBarState.IsBusy" OnPageChanged="HandlePageChanged" />
+                                <GridPager DisplayedCount="@Data.Count" IsBusy="@StatusBarState.IsBusy" OnPageChanged="HandlePageChanged" />
                             }
                             @if (ShowStatusBar)
                             {
@@ -94,6 +94,8 @@
 
     private bool IsLoading { get; set; } = true;
 
+    private bool HasMoreData => Data.Count < _dataLoadArg.DataCount;
+
     private bool _isInitialized;
 
     private VeltroGridTableBody<TItem>? _tableBodyRef;
@@ -110,8 +112,7 @@
                 PaginationMode = PaginationMode,
                 CurrentPage = 0,
                 LastFetchedRow = null
-            },
-            HasMoreData = true
+            }
         };
 
         await InitializeGrid();
@@ -135,7 +136,6 @@
             _dataLoadArg.Query.PageSize = requestedPageSize;
             _dataLoadArg.Query.CurrentPage = 0;
             _dataLoadArg.Query.LastFetchedRow = null;
-            _dataLoadArg.HasMoreData = true;
 
             await LoadPageAsync(0, append: false);
 
@@ -192,25 +192,11 @@
             if (loadedCount > 0)
                 Data.AddRange(fetchedBatch);
 
-            if (_dataLoadArg.DataCount <= 0)
+            if (loadedCount == 0 || _dataLoadArg.DataCount <= 0)
                 _dataLoadArg.DataCount = Data.Count;
 
-            _dataLoadArg.LoadedRowCount = Data.Count;
             _dataLoadArg.Query.LastFetchedRow = Data.Count > 0 ? Data[^1] : null;
             _dataLoadArg.Data = Data;
-
-            if (loadedCount == 0)
-            {
-                _dataLoadArg.HasMoreData = false;
-            }
-            else if (_dataLoadArg.DataCount > 0)
-            {
-                _dataLoadArg.HasMoreData = Data.Count < _dataLoadArg.DataCount;
-            }
-            else
-            {
-                _dataLoadArg.HasMoreData = loadedCount >= _dataLoadArg.Query.PageSize;
-            }
 
             StatusBarState.LastUpdated = DateTime.Now;
             UpdateStatusMetrics();
@@ -231,7 +217,7 @@
 
     private async ValueTask<ItemsProviderResult<TItem>> ProvideVirtualItemsAsync(ItemsProviderRequest request)
     {
-        while (_dataLoadArg.HasMoreData && (request.StartIndex + request.Count > Data.Count || Data.Count == 0))
+        while (HasMoreData && (request.StartIndex + request.Count > Data.Count || Data.Count == 0))
         {
             if (request.CancellationToken.IsCancellationRequested)
                 break;
@@ -244,7 +230,7 @@
         }
 
         var items = Data.Skip(request.StartIndex).Take(request.Count).ToList();
-        var totalItemCount = Data.Count + (_dataLoadArg.HasMoreData ? 1 : 0);
+        var totalItemCount = Data.Count + (HasMoreData ? 1 : 0);
         return new ItemsProviderResult<TItem>(items, totalItemCount);
     }
 
@@ -279,6 +265,7 @@
 
     private void UpdateStatusMetrics()
     {
+        StatusBarState.DisplayedRows = Data.Count;
         StatusBarState.TotalColumns = Properties.Count;
         StatusBarState.VisibleColumns = ColumnsVisibility.Count(c => c.Value);
     }

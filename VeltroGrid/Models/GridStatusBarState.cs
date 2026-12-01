@@ -8,6 +8,8 @@ public class GridStatusBarState
 
     public GridStatusSeverity Severity { get; set; } = GridStatusSeverity.Default;
 
+    public int DisplayedRows { get; set; }
+
     public int VisibleColumns { get; set; }
 
     public int TotalColumns { get; set; }
