@@ -1,7 +1,10 @@
+@using Microsoft.AspNetCore.Components.Web.Virtualization
+@using VeltroGrid.Components.GridPager
 @using VeltroGrid.Components.GridStatusBar
 @using VeltroGrid.Components.GridToolBar
 @using VeltroGrid.Core.Attributes
 @inherits VeltroBaseComponent
+@implements IDisposable
 @typeparam TItem
 
 <CascadingValue Value="@Properties" IsFixed="true">
@@ -32,10 +35,24 @@
                             }
                             else
                             {
-                                <VeltroGridTableBody TItem="TItem" Data="@Data" />
+                                <VeltroGridTableBody @ref="_tableBodyRef"
+                                                     TItem="TItem"
+                                                     Data="@Data"
+                                                     PaginationMode="@PaginationMode"
+                                                     ItemsProvider="@(PaginationMode == GridPaginationMode.InfiniteScroll ? ProvideVirtualItemsAsync : null)"
+                                                     ItemSize="@CurrentRowHeight" />
                             }
                         </table>
                     </div>
+                    @if (PaginationMode == GridPaginationMode.Pager)
+                    {
+                        <GridPager CurrentPage="@CurrentPage"
+                                   PageSize="@ActivePageSize"
+                                   TotalCount="@TotalDataCount"
+                                   DisplayedCount="@Data.Count"
+                                   IsBusy="@StatusBarState.IsBusy"
+                                   OnPageChanged="HandlePageChanged" />
+                    }
                     @if (ShowStatusBar)
                     {
                         <GridStatusBar Status="@StatusBarState" />
@@ -55,6 +72,9 @@
     public EventCallback<GridDataLoadArg<TItem>> OnDataLoad { get; set; }
 
     [Parameter]
+    public GridPaginationMode PaginationMode { get; set; } = GridPaginationMode.Pager;
+
+    [Parameter]
     public int PageSize { get; set; } = 50;
 
     [Parameter]
@@ -66,17 +86,71 @@
 
     private Dictionary<ExtendedPropertyInfo, bool> ColumnsVisibility { get; set; } = new();
 
-    private long TotalDataCount { get; set; }
-
     private GridStatusBarState StatusBarState { get; set; } = new();
 
     private string GridRowDensity { get; set; } = "veltro-density-normal";
 
+    private float CurrentRowHeight { get; set; } = 46f;
+
     private bool IsLoading { get; set; } = true;
+
+    private int CurrentPage { get; set; }
+
+    private int ActivePageSize { get; set; } = 50;
+
+    private int _lastBoundPageSize = 50;
+
+    private long TotalDataCount { get; set; }
+
+    private bool HasMoreData { get; set; } = true;
+
+    private bool _isInitialized;
+
+    private GridPaginationMode _activePaginationMode;
+
+    private VeltroGridTableBody<TItem>? _tableBodyRef;
+
+    private readonly SemaphoreSlim _loadLock = new(1, 1);
 
     protected override async Task OnInitializedAsync()
     {
+        ActivePageSize = PageSize > 0 ? PageSize : 50;
+        _lastBoundPageSize = ActivePageSize;
+        _activePaginationMode = PaginationMode;
+
         await InitializeGrid();
+        _isInitialized = true;
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await base.OnParametersSetAsync();
+
+        if (!_isInitialized)
+            return;
+
+        var modeChanged = PaginationMode != _activePaginationMode;
+        var pageSizeParamChanged = PageSize > 0 && PageSize != _lastBoundPageSize;
+
+        if (modeChanged || pageSizeParamChanged)
+        {
+            _activePaginationMode = PaginationMode;
+
+            if (pageSizeParamChanged)
+            {
+                ActivePageSize = PageSize;
+                _lastBoundPageSize = PageSize;
+            }
+
+            CurrentPage = 0;
+            HasMoreData = true;
+            await LoadPageAsync(0, append: false);
+
+            if (PaginationMode == GridPaginationMode.InfiniteScroll && _tableBodyRef is not null)
+            {
+                await _tableBodyRef.RefreshVirtualizeAsync();
+            }
+        }
     }
 
     private async Task InitializeGrid()
@@ -89,34 +163,61 @@
         GridToolBarOptions.Title = Title;
 
         GridRowDensity = GetDensityClass(GridToolBarOptions.RowDensity);
+        CurrentRowHeight = GetRowHeight(GridToolBarOptions.RowDensity);
 
         InitializeColumnsVisibilityDictionary();
         UpdateStatusMetrics();
 
-        await LoadData();
+        await LoadPageAsync(0, append: false);
     }
 
-    private async Task LoadData()
+    private async Task LoadPageAsync(int pageIndex, bool append)
     {
-        SetBusy("Loading data...");
-
-        var arg = new GridDataLoadArg<TItem>()
-        {
-            Query = new GridQuery()
-            {
-                PageSize = PageSize
-            }
-        };
-
+        await _loadLock.WaitAsync();
         try
         {
-            await OnDataLoad.InvokeAsync(arg);
-            Data.Clear();
+            var loadingMessage = append
+                ? $"Loading more data (page {pageIndex + 1})..."
+                : PaginationMode == GridPaginationMode.Pager
+                    ? $"Loading page {pageIndex + 1}..."
+                    : "Loading data...";
 
-            if (arg.Data is not null)
+            SetBusy(loadingMessage);
+
+            var arg = new GridDataLoadArg<TItem>()
+            {
+                Query = new GridQuery()
+                {
+                    CurrentPage = pageIndex,
+                    PageSize = ActivePageSize
+                }
+            };
+
+            await OnDataLoad.InvokeAsync(arg);
+
+            if (!append)
+                Data.Clear();
+
+            var loadedCount = arg.Data?.Count ?? 0;
+            if (arg.Data is not null && loadedCount > 0)
                 Data.AddRange(arg.Data);
 
+            CurrentPage = pageIndex;
             TotalDataCount = arg.DataCount > 0 ? arg.DataCount : Data.Count;
+
+            if (loadedCount == 0)
+            {
+                HasMoreData = false;
+            }
+            else if (arg.DataCount > 0)
+            {
+                HasMoreData = Data.Count < arg.DataCount;
+            }
+            else
+            {
+                HasMoreData = loadedCount >= ActivePageSize;
+            }
+
             StatusBarState.LastUpdated = DateTime.Now;
             UpdateStatusMetrics();
             SetReady("Ready");
@@ -129,7 +230,32 @@
         finally
         {
             IsLoading = false;
+            _loadLock.Release();
         }
+    }
+
+    private async ValueTask<ItemsProviderResult<TItem>> ProvideVirtualItemsAsync(ItemsProviderRequest request)
+    {
+        while (HasMoreData && (request.StartIndex + request.Count > Data.Count || Data.Count == 0))
+        {
+            if (request.CancellationToken.IsCancellationRequested)
+                break;
+
+            var nextPage = Data.Count == 0 ? 0 : CurrentPage + 1;
+            var countBefore = Data.Count;
+            await LoadPageAsync(nextPage, append: Data.Count > 0);
+            if (Data.Count == countBefore)
+                break;
+        }
+
+        var items = Data.Skip(request.StartIndex).Take(request.Count).ToList();
+        var totalItemCount = Data.Count + (HasMoreData ? 1 : 0);
+        return new ItemsProviderResult<TItem>(items, totalItemCount);
+    }
+
+    private async Task HandlePageChanged(int newPage)
+    {
+        await LoadPageAsync(newPage, append: false);
     }
 
     public void SetBusy(string message, GridStatusSeverity severity = GridStatusSeverity.Info)
@@ -167,6 +293,7 @@
     private async Task OnCurrentDensityChanged(GridToolBarOptions.Density density)
     {
         GridRowDensity = GetDensityClass(density);
+        CurrentRowHeight = GetRowHeight(density);
         await Task.CompletedTask;
     }
 
@@ -178,6 +305,14 @@
         _ => "veltro-density-normal"
     };
 
+    private static float GetRowHeight(GridToolBarOptions.Density density) => density switch
+    {
+        GridToolBarOptions.Density.Dense => 34f,
+        GridToolBarOptions.Density.Normal => 46f,
+        GridToolBarOptions.Density.Relaxed => 58f,
+        _ => 46f
+    };
+
     private void InitializeColumnsVisibilityDictionary()
     {
         ColumnsVisibility = Properties.ToDictionary(prop => prop, prop => true);
@@ -187,6 +322,11 @@
     {
         UpdateStatusMetrics();
         StateHasChanged();
+    }
+
+    public void Dispose()
+    {
+        _loadLock.Dispose();
     }
 
 }

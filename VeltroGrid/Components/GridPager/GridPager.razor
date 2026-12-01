@@ -1,0 +1,171 @@
+@inherits VeltroBaseComponent
+
+<div class="veltro-footer @CssClass" id="@Id" @attributes="Attributes">
+    <!-- Left: Entry Range Summary -->
+    <div class="d-flex align-items-center gap-2">
+        @if (TotalCount > 0)
+        {
+            <span class="text-muted veltro-pager-summary">
+                Showing <strong>@StartRow</strong> to <strong>@EndRow</strong> of <strong>@TotalCount</strong> entries
+            </span>
+        }
+        else
+        {
+            <span class="text-muted veltro-pager-summary">No entries to display</span>
+        }
+    </div>
+
+    <!-- Right: Pagination Controls -->
+    <div class="d-flex align-items-center gap-3 flex-wrap">
+        <nav aria-label="Grid pagination">
+            <ul class="veltro-pagination">
+                <li>
+                    <button type="button"
+                            class="veltro-page-btn"
+                            title="First Page"
+                            aria-label="First Page"
+                            disabled="@(IsBusy || CurrentPage <= 0)"
+                            @onclick="() => GoToPageAsync(0)">
+                        <i class="bi bi-chevron-double-left" aria-hidden="true"></i>
+                    </button>
+                </li>
+                <li>
+                    <button type="button"
+                            class="veltro-page-btn"
+                            title="Previous Page"
+                            aria-label="Previous Page"
+                            disabled="@(IsBusy || CurrentPage <= 0)"
+                            @onclick="() => GoToPageAsync(CurrentPage - 1)">
+                        <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                    </button>
+                </li>
+
+                @foreach (var pageItem in GetVisiblePages())
+                {
+                    if (pageItem is null)
+                    {
+                        <li class="veltro-page-ellipsis" aria-hidden="true">&hellip;</li>
+                    }
+                    else
+                    {
+                        var pageIndex = pageItem.Value;
+                        var isActive = pageIndex == CurrentPage;
+                        <li>
+                            <button type="button"
+                                    class="veltro-page-btn @(isActive ? "active" : "")"
+                                    aria-current="@(isActive ? "page" : null)"
+                                    disabled="@(IsBusy || isActive)"
+                                    @onclick="() => GoToPageAsync(pageIndex)">
+                                @(pageIndex + 1)
+                            </button>
+                        </li>
+                    }
+                }
+
+                <li>
+                    <button type="button"
+                            class="veltro-page-btn"
+                            title="Next Page"
+                            aria-label="Next Page"
+                            disabled="@(IsBusy || CurrentPage >= TotalPages - 1)"
+                            @onclick="() => GoToPageAsync(CurrentPage + 1)">
+                        <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                    </button>
+                </li>
+                <li>
+                    <button type="button"
+                            class="veltro-page-btn"
+                            title="Last Page"
+                            aria-label="Last Page"
+                            disabled="@(IsBusy || CurrentPage >= TotalPages - 1)"
+                            @onclick="() => GoToPageAsync(TotalPages - 1)">
+                        <i class="bi bi-chevron-double-right" aria-hidden="true"></i>
+                    </button>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public int CurrentPage { get; set; }
+
+    [Parameter]
+    public int PageSize { get; set; } = 50;
+
+    [Parameter]
+    public long TotalCount { get; set; }
+
+    [Parameter]
+    public int DisplayedCount { get; set; }
+
+    [Parameter]
+    public bool IsBusy { get; set; }
+
+    [Parameter]
+    public EventCallback<int> OnPageChanged { get; set; }
+
+    private int TotalPages => PageSize > 0 && TotalCount > 0
+        ? (int)Math.Ceiling((double)TotalCount / PageSize)
+        : 1;
+
+    private long StartRow => TotalCount == 0
+        ? 0
+        : ((long)CurrentPage * PageSize) + 1;
+
+    private long EndRow => TotalCount == 0
+        ? 0
+        : Math.Min(TotalCount, StartRow + Math.Max(0, DisplayedCount - 1));
+
+    private async Task GoToPageAsync(int pageIndex)
+    {
+        var clamped = Math.Clamp(pageIndex, 0, Math.Max(0, TotalPages - 1));
+        if (clamped == CurrentPage || IsBusy)
+            return;
+
+        await OnPageChanged.InvokeAsync(clamped);
+    }
+
+    private List<int?> GetVisiblePages()
+    {
+        var result = new List<int?>();
+        var total = TotalPages;
+
+        if (total <= 7)
+        {
+            for (var i = 0; i < total; i++)
+                result.Add(i);
+            return result;
+        }
+
+        result.Add(0);
+
+        var start = Math.Max(1, CurrentPage - 1);
+        var end = Math.Min(total - 2, CurrentPage + 1);
+
+        if (CurrentPage <= 2)
+        {
+            start = 1;
+            end = 3;
+        }
+        else if (CurrentPage >= total - 3)
+        {
+            start = total - 4;
+            end = total - 2;
+        }
+
+        if (start > 1)
+            result.Add(null);
+
+        for (var i = start; i <= end; i++)
+            result.Add(i);
+
+        if (end < total - 2)
+            result.Add(null);
+
+        result.Add(total - 1);
+
+        return result;
+    }
+}

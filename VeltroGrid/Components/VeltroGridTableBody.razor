@@ -1,31 +1,40 @@
+@using Microsoft.AspNetCore.Components.Web.Virtualization
 @using VeltroGrid.Components.GridCells
 @inherits VeltroBaseComponent
 @typeparam TItem
 
 <tbody class="@CssClass" id="@Id" @attributes="Attributes">
-    @if (Data != null && Data.Any())
+    @if (PaginationMode == GridPaginationMode.InfiniteScroll && ItemsProvider is not null)
+    {
+        <Virtualize @ref="_virtualizeRef" 
+                    TItem="TItem"
+                    ItemsProvider="@ItemsProvider"
+                    ItemSize="@ItemSize"
+                    OverscanCount="@OverscanCount">
+            <ItemContent Context="row">
+                @RenderRow(row)
+            </ItemContent>
+            <Placeholder>
+                <tr class="veltro-tr veltro-placeholder-row">
+                    @foreach (var prop in Properties)
+                    {
+                        if (!ColumnsVisibilityDictionary.TryGetValue(prop, out var visible) || !visible)
+                        {
+                            continue;
+                        }
+                        <td class="veltro-td">
+                            <span class="veltro-skeleton-line"></span>
+                        </td>
+                    }
+                </tr>
+            </Placeholder>
+        </Virtualize>
+    }
+    else if (Data != null && Data.Any())
     {
         @foreach (var row in Data)
         {
-            <tr class="veltro-tr">
-                @foreach (var prop in Properties)
-                {
-                    if (!ColumnsVisibilityDictionary[prop])
-                    {
-                        continue;
-                    }
-                    var propertyType = Reflectify.GetUnderlyingNonNullableType(prop.PropertyInfo.PropertyType);
-
-                    if(propertyType == typeof(string))
-                    {
-                        <TextCell TItem=TItem Property="@prop" Context="@row" />
-                    }
-                    else if (propertyType == typeof(int) || propertyType == typeof(double) || propertyType == typeof(float))
-                    {
-                        <NumericCell TItem=TItem Property="@prop" Context="@row" />
-                    }
-                }
-            </tr>
+            @RenderRow(row)
         }
     }
 </tbody>
@@ -34,6 +43,51 @@
     [Parameter, EditorRequired]
     public List<TItem> Data { get; set; } = new();
 
+    [Parameter]
+    public GridPaginationMode PaginationMode { get; set; } = GridPaginationMode.Pager;
+
+    [Parameter]
+    public ItemsProviderDelegate<TItem>? ItemsProvider { get; set; }
+
+    [Parameter]
+    public float ItemSize { get; set; } = 46f;
+
+    [Parameter]
+    public int OverscanCount { get; set; } = 4;
+
     [CascadingParameter]
     public List<ExtendedPropertyInfo> Properties { get; set; } = new();
+
+    private Virtualize<TItem>? _virtualizeRef;
+
+    public Task RefreshVirtualizeAsync()
+    {
+        return _virtualizeRef is not null
+            ? _virtualizeRef.RefreshDataAsync()
+            : Task.CompletedTask;
+    }
+
+    private RenderFragment<TItem> RenderRow => row => __builder =>
+    {
+        <tr class="veltro-tr">
+            @foreach (var prop in Properties)
+            {
+                if (!ColumnsVisibilityDictionary.TryGetValue(prop, out var visible) || !visible)
+                {
+                    continue;
+                }
+
+                var propertyType = Reflectify.GetUnderlyingNonNullableType(prop.PropertyInfo.PropertyType);
+
+                if (propertyType == typeof(string))
+                {
+                    <TextCell TItem="TItem" Property="@prop" Context="@row" />
+                }
+                else if (propertyType == typeof(int) || propertyType == typeof(double) || propertyType == typeof(float))
+                {
+                    <NumericCell TItem="TItem" Property="@prop" Context="@row" />
+                }
+            }
+        </tr>
+    };
 }

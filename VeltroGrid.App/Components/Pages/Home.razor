@@ -9,11 +9,33 @@
 
 Welcome to your new app.
 
-<VeltroGrid Title="Employees Grid" TItem="EmployeeModel" OnDataLoad="LoadData">
+<div class="d-flex align-items-center gap-2 mb-3">
+    <span class="text-muted small fw-semibold">Pagination Mode:</span>
+    <div class="btn-group btn-group-sm" role="group" aria-label="Pagination Mode">
+        <button type="button"
+                class="btn @(SelectedPaginationMode == GridPaginationMode.Pager ? "btn-primary" : "btn-outline-secondary")"
+                @onclick="() => SelectedPaginationMode = GridPaginationMode.Pager">
+            Pager
+        </button>
+        <button type="button"
+                class="btn @(SelectedPaginationMode == GridPaginationMode.InfiniteScroll ? "btn-primary" : "btn-outline-secondary")"
+                @onclick="() => SelectedPaginationMode = GridPaginationMode.InfiniteScroll">
+            Infinite Scroll
+        </button>
+    </div>
+</div>
+
+<VeltroGrid Title="Employees Grid"
+            TItem="EmployeeModel"
+            PaginationMode="@SelectedPaginationMode"
+            PageSize="50"
+            OnDataLoad="LoadData">
 
 </VeltroGrid>
 
 @code {
+    public GridPaginationMode SelectedPaginationMode { get; set; } = GridPaginationMode.Pager;
+
     public List<EmployeeModel> Employees { get; set; } = new();
 
     protected override void OnInitialized()
