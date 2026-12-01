@@ -1,4 +1,4 @@
-﻿namespace VeltroGrid.Models;
+namespace VeltroGrid.Models;
 
 public class GridDataLoadArg
 {
